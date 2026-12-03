@@ -74,7 +74,7 @@ class QemuPlanTests(unittest.TestCase):
     def test_opt_in_ports_bind_loopback_and_persist_writes_only_on_request(self):
         result = qemu.run(parse("plan", "--disk", "/vm/windows.raw", "--disk-format", "raw",
                                 "--disk-bus", "virtio-scsi", *OVMF, *EGL, "--persist", "--backend", "flatpak",
-                                "--network", "--ssh-port", "2222", "--vnc-display", "7"))
+                                "--network", "--ssh-port", "2222", "--rdp-port", "13389", "--vnc-display", "7"))
         argv = result["argv"]
         self.assertTrue(result["persistent"])
         self.assertEqual(argv[:4], ["flatpak", "run", "--die-with-parent", "org.qemu.yttrium"])
@@ -85,7 +85,7 @@ class QemuPlanTests(unittest.TestCase):
         ])
         self.assertIn("virtio-scsi-pci,id=scsi0", values(argv, "-device"))
         self.assertIn("scsi-hd,bus=scsi0.0,drive=bootdisk,bootindex=1", values(argv, "-device"))
-        self.assertEqual(values(argv, "-netdev"), ["user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22"])
+        self.assertEqual(values(argv, "-netdev"), ["user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22,hostfwd=tcp:127.0.0.1:13389-:3389"])
         self.assertEqual(values(argv, "-vnc"), ["127.0.0.1:7"])
 
     def test_virtio_block_and_outbound_only_network(self):

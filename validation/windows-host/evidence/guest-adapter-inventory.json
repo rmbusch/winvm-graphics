@@ -1,0 +1,40 @@
+{
+  "disabled": {
+    "dxdiag": {
+      "card": "VMware SVGA 3D",
+      "vendor_id": "0x1414",
+      "device_id": "0x008C",
+      "driver_version": "9.17.6.5",
+      "driver_model": "WDDM 1.3",
+      "ddi_version": "12",
+      "feature_levels": "12_1,12_0,11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE",
+      "dedicated_memory": "0 MB",
+      "shared_memory": "4095 MB"
+    },
+    "pnp": {
+      "Name": "VMware SVGA 3D",
+      "PNPDeviceID": "PCI\\VEN_15AD&DEV_0405&SUBSYS_040515AD&REV_00\\3&61AAA01&0&78",
+      "DriverVersion": "9.17.6.5",
+      "Status": "OK"
+    }
+  },
+  "enabled": {
+    "dxdiag": {
+      "card": "VMware SVGA 3D",
+      "vendor_id": "0x15AD",
+      "device_id": "0x0405",
+      "driver_version": "9.17.6.5",
+      "driver_model": "WDDM 1.2",
+      "ddi_version": "11.1",
+      "feature_levels": "11_0,10_1,10_0,9_3,9_2,9_1",
+      "dedicated_memory": "4 MB",
+      "shared_memory": "4095 MB"
+    },
+    "pnp": {
+      "Name": "VMware SVGA 3D",
+      "PNPDeviceID": "PCI\\VEN_15AD&DEV_0405&SUBSYS_040515AD&REV_00\\3&61AAA01&0&78",
+      "DriverVersion": "9.17.6.5",
+      "Status": "OK"
+    }
+  }
+}

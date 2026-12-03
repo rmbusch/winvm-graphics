@@ -218,6 +218,9 @@ internal static class PresentBenchmark
                 for (int i = 0; i < options.Frames; ++i)
                     run.Frame(true);
                 run.DrainStatistics();
+                if (measurement.RefreshCounterStalled)
+                    throw new PresentFailure(8, "display_refresh_counter_stalled", "IDXGISwapChain.GetFrameStatistics",
+                        "Presentation completed, but the DXGI present refresh counter stayed constant. See submission_interval_ms for application pacing.");
                 if (!measurement.HasDisplayCoverage)
                     throw new PresentFailure(8, "display_statistics_unavailable", "IDXGISwapChain.GetFrameStatistics",
                         "DXGI did not provide comparable sync timestamps for at least 90% of measured frame intervals.",
@@ -401,6 +404,8 @@ internal static class PresentBenchmark
         private readonly List<double> syncIntervals = new List<double>();
         private readonly List<double> refreshIntervals = new List<double>();
         private PresentGraphics.FrameStatistics? previousDisplay;
+        private uint? firstRefreshCount, lastRefreshCount;
+        private int unchangedRefreshIntervals;
         private long lastSubmissionTime;
         private uint lastSubmissionId;
         private int disjointCount, incomparableSyncCount;
@@ -416,6 +421,7 @@ internal static class PresentBenchmark
 
         internal bool LastSubmissionObserved { get { return observed.Contains(lastSubmissionId); } }
         internal bool HasDisplayCoverage { get { return syncIntervals.Count * 10 >= (frames - 1) * 9; } }
+        internal bool RefreshCounterStalled { get { return unchangedRefreshIntervals > 0 && refreshIntervals.Count == 0; } }
 
         internal void RecordSubmission(uint id, long qpc)
         {
@@ -438,10 +444,15 @@ internal static class PresentBenchmark
         {
             if (!submitted.Contains(stats.PresentCount) || !observed.Add(stats.PresentCount))
                 return;
+            if (!firstRefreshCount.HasValue)
+                firstRefreshCount = stats.PresentRefreshCount;
+            lastRefreshCount = stats.PresentRefreshCount;
             if (previousDisplay.HasValue && unchecked(stats.PresentCount - previousDisplay.Value.PresentCount) == 1)
             {
                 PresentGraphics.FrameStatistics previous = previousDisplay.Value;
                 uint refreshes = unchecked(stats.PresentRefreshCount - previous.PresentRefreshCount);
+                if (refreshes == 0)
+                    unchangedRefreshIntervals++;
                 if (refreshes > 0 && refreshes <= int.MaxValue)
                 {
                     refreshIntervals.Add(refreshes);
@@ -459,6 +470,9 @@ internal static class PresentBenchmark
 
         internal void AddReport(Json report)
         {
+            report["first_present_refresh_count"] = firstRefreshCount;
+            report["last_present_refresh_count"] = lastRefreshCount;
+            report["unchanged_present_refresh_intervals"] = unchangedRefreshIntervals;
             report["warmup_successful_presents"] = WarmupFrames;
             report["measured_successful_presents"] = submitted.Count;
             report["measured_present_retries"] = PresentRetries;

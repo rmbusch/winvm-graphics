@@ -54,6 +54,7 @@ Interval summaries report count, minimum, mean, median (`p50`), nearest-rank `p9
 | 6 | `occluded` | The visibility check or DXGI found an obscured, hidden, or minimized benchmark window. |
 | 7 | `timeout` | The run or its watchdog reached the deadline. |
 | 8 | `display_statistics_unavailable` | Submission completed with insufficient usable display statistics. The report retains submission timing and any observed display evidence. |
+| 8 | `display_refresh_counter_stalled` | DXGI returned consecutive present IDs with an unchanged refresh counter and no usable refresh increments. Use `submission_interval_ms` for the application's submission cadence. |
 | 9 | `cancelled` | The user closed the benchmark window. |
 
 The display interval calculations follow the DXGI flip-model distinction between [`PresentRefreshCount` and `SyncRefreshCount`](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/dxgi-flip-model#frame-synchronization-of-dxgi-flip-model-apps).

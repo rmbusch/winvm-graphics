@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$OutputDirectory = (Join-Path $PSScriptRoot 'build'))
+param([string]$OutputDirectory)
 
 $ErrorActionPreference = 'Stop'
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
     throw 'The x64 .NET Framework 4.x compiler was not found. Use Windows x64 with .NET Framework 4.8 or later.'
 }
 
-$build = $OutputDirectory
+$build = if ($OutputDirectory) { $OutputDirectory } else { Join-Path $PSScriptRoot 'build' }
 $null = New-Item -ItemType Directory -Path $build -Force
 $exe = Join-Path $build 'd3d11-present.exe'
 $shader = Join-Path $PSScriptRoot 'Present.hlsl'

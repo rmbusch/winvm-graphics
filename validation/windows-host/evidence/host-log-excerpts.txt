@@ -1,0 +1,51 @@
+# Host log excerpts (timestamps and log prefix kept, nothing else edited)
+
+## mks.enable3d = FALSE boot: vmware.log
+2026-12-03T04:06:28.637Z In(05) vmx DICT              mks.enable3d = "FALSE"
+2026-12-03T04:06:28.640Z In(05) vmx Monitor Mode: ULM
+2026-12-03T04:06:28.738Z In(05) mks MKS-RenderMain: PowerOn allowed MKSBasicOps
+2026-12-03T04:06:28.738Z In(05) mks MKS-RenderMain: Found Full Renderer: MKSBasicOps
+2026-12-03T04:06:28.767Z In(05) vmx SVGAFeature renderer (before clamping) svga.supports3D bool 0
+2026-12-03T04:06:28.767Z In(05) vmx SVGAFeature renderer (after  clamping) svga.supports3D bool 0
+2026-12-03T04:06:28.767Z In(05) vmx SVGA3dCaps: host, at power on (3d disabled)
+2026-12-03T04:06:29.219Z In(05) vcpu-0 Syncing WHP TSCs took 23 us. Threshold is 1000 us.
+2026-12-03T04:06:33.334Z In(05) vcpu-0 Syncing WHP TSCs took 18 us. Threshold is 1000 us.
+2026-12-03T04:06:34.927Z In(05) vcpu-0 Syncing WHP TSCs took 18 us. Threshold is 1000 us.
+2026-12-03T04:06:38.321Z In(05) vcpu-3 Guest: vm3d: WDDM SVGA FL11_0 (SM5) support is off.
+2026-12-03T04:06:38.322Z In(05) vcpu-3 SVGA: Guest reported SVGA WDDM driver version: 9.17.06.0005 Build Number: 22378203
+
+## mks.enable3d = FALSE boot: mksSandbox.log
+(not written during this boot; the file's last write predates power-on)
+
+## mks.enable3d = TRUE boot: vmware.log
+2026-12-03T04:07:57.166Z In(05) vmx DICT              mks.enable3d = "TRUE"
+2026-12-03T04:07:57.167Z In(05) vmx Monitor Mode: ULM
+2026-12-03T04:07:57.265Z In(05) mks MKS-RenderMain: PowerOn allowed MKSBasicOps DX11Renderer DX11BasicRenderer ISBRenderer DX12Renderer
+2026-12-03T04:07:57.435Z In(05) mks ISBRendererComm: Sandbox Renderer: DX11Renderer
+2026-12-03T04:07:57.437Z In(05) mks MKS-RenderMain: Started ISBRenderer with (DX11Renderer)
+2026-12-03T04:07:57.437Z In(05) mks MKS-RenderMain: Found Full Renderer: ISBRenderer (DX11Renderer)
+2026-12-03T04:07:57.469Z In(05) vmx SVGAFeature renderer (before clamping) svga.supports3D bool 1
+2026-12-03T04:07:57.470Z In(05) vmx SVGAFeature renderer (after  clamping) svga.supports3D bool 1
+2026-12-03T04:07:57.470Z In(05) vmx SVGAFeature    host svga.supports3D bool 1
+2026-12-03T04:07:57.470Z In(05) vmx SVGAFeature evcHost svga.supports3D bool 1
+2026-12-03T04:07:57.470Z In(05) vmx SVGA3dCaps: host, at power on (3d enabled)
+2026-12-03T04:07:57.953Z In(05) vcpu-0 Syncing WHP TSCs took 29 us. Threshold is 1000 us.
+2026-12-03T04:08:01.958Z In(05) vcpu-0 Syncing WHP TSCs took 19 us. Threshold is 1000 us.
+2026-12-03T04:08:03.496Z In(05) vcpu-0 Syncing WHP TSCs took 20 us. Threshold is 1000 us.
+2026-12-03T04:08:06.342Z In(05) vcpu-3 Guest: vm3d: WDDM SVGA FL11_0 (SM5) support is on.
+2026-12-03T04:08:06.342Z In(05) vcpu-3 SVGA: Guest reported SVGA WDDM driver version: 9.17.06.0005 Build Number: 22378203
+
+## mks.enable3d = TRUE boot: mksSandbox.log
+2026-12-03T04:07:57.323Z In(05) mks  MKS-RenderMain: Starting DX12Renderer
+2026-12-03T04:07:57.339Z Wa(03) mks  DX12Module:  AMD Radeon RX 7900 XTX
+2026-12-03T04:07:57.339Z Wa(03) mks  DX12Module:    VendorId = 4098, DeviceId = 29772, SubSysId = -462348894, Revision = 200, AdapterLuid = 059930, Flags = 2c
+2026-12-03T04:07:57.359Z Wa(03) mks  DX12Module:  AMD Radeon RX 7900 XTX
+2026-12-03T04:07:57.359Z Wa(03) mks  DX12Module:    VendorId = 4098, DeviceId = 29772, SubSysId = -462348894, Revision = 200, AdapterLuid = 0621485, Flags = 2c
+2026-12-03T04:07:57.374Z Wa(03) mks  DX12Module:    VendorId = 5140, DeviceId = 140, SubSysId = 0, Revision = 0, AdapterLuid = 075218, Flags = 2e
+2026-12-03T04:07:57.377Z In(05) mks  MKS-RenderMain: Failed to start the renderer DX12Renderer
+2026-12-03T04:07:57.377Z In(05) mks  MKS-RenderMain: Starting DX11Renderer
+2026-12-03T04:07:57.379Z In(05) mks  DX11Renderer: `AMD Radeon RX 7900 XTX` vendor=0x1002 device=0x744c revision=200
+2026-12-03T04:07:57.430Z In(05) mks  DX11Renderer: Using device unknown; adapter `AMD Radeon RX 7900 XTX`
+2026-12-03T04:07:57.430Z In(05) mks  DX11Renderer: `AMD Radeon RX 7900 XTX` vendor=0x1002 device=0x744c revision=200
+2026-12-03T04:07:57.430Z In(05) mks  DX11Renderer: `Microsoft Basic Render Driver` vendor=0x1414 device=0x008c revision=0
+2026-12-03T04:07:57.430Z In(05) mks  DX11Renderer: GPU chip: Unknown (RDNA?)

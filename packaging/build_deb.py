@@ -23,7 +23,7 @@ PYTHON_MIN = "3.9"
 DEFAULT_MAINTAINER = "winvm-graphics contributors <maintainer@example.invalid>"
 PYTHON_DIR = Path("usr/lib/python3/dist-packages")
 DOC_DIR = Path("usr/share/doc") / PACKAGE
-DOCS = ("README.md", "docs/qemu.md", "docs/guest-media.md", "guest/README.md", "guest/PRESENT.md",
+DOCS = ("README.md", "docs/qemu.md", "docs/guest-media.md", "docs/omarchy.md", "guest/README.md", "guest/PRESENT.md",
         "guest/evidence/native-radeon.json", "packaging/README.md")
 LAUNCHER = """#!/usr/bin/python3
 from winvm_graphics.cli import main

@@ -45,6 +45,7 @@ def add_parser(subparsers):
             cmd.add_argument("--cpus", type=int, default=4, help="guest vCPU count (default: 4)")
             cmd.add_argument("--network", action="store_true", help="enable outbound user-mode NAT")
             cmd.add_argument("--ssh-port", type=int, help="forward a loopback TCP port to guest TCP 22")
+            cmd.add_argument("--rdp-port", type=int, help="forward a loopback TCP port to Windows Remote Desktop")
             cmd.add_argument("--vnc-display", type=int, help="enable a loopback VNC display number in EGL mode")
     return parser
 
@@ -62,13 +63,18 @@ def _validate(args):
         raise ValueError("supply --uefi-code and --uefi-vars together")
     if args.memory_gib < 1 or args.cpus < 1:
         raise ValueError("--memory-gib and --cpus must be positive")
-    if args.ssh_port is not None and not (args.network and 1 <= args.ssh_port <= 65535):
-        raise ValueError("--ssh-port requires --network and a TCP port in 1..65535")
+    ports = []
+    for option, port in (("--ssh-port", args.ssh_port), ("--rdp-port", args.rdp_port)):
+        if port is not None:
+            if not args.network or not 1 <= port <= 65535:
+                raise ValueError(f"{option} requires --network and a TCP port in 1..65535")
+            ports.append(port)
     if args.vnc_display is not None:
         if args.display != "egl-headless" or not 0 <= args.vnc_display <= 99:
             raise ValueError("--vnc-display requires egl-headless and a display number in 0..99")
-        if args.ssh_port == 5900 + args.vnc_display:
-            raise ValueError("the SSH forward and VNC display must use different TCP ports")
+        ports.append(5900 + args.vnc_display)
+    if len(set(ports)) != len(ports):
+        raise ValueError("SSH, RDP and VNC listeners must use different TCP ports")
 
 
 def _absolute(path):
@@ -158,6 +164,8 @@ def _launch_args(args, prefix, render_node, media):
         network = "user,id=net0"
         if args.ssh_port is not None:
             network += f",hostfwd=tcp:127.0.0.1:{args.ssh_port}-:22"
+        if args.rdp_port is not None:
+            network += f",hostfwd=tcp:127.0.0.1:{args.rdp_port}-:3389"
         argv += ["-netdev", network, "-device", "e1000e,netdev=net0"]
     else:
         argv += ["-nic", "none"]

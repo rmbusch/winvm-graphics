@@ -7,6 +7,8 @@ Use one Linux host GPU for the host desktop and a Windows VM. This package confi
 | VMware Workstation Pro on x86-64 Linux | VMware SVGA and the Windows VMware Tools WDDM driver | `winvm-graphics configure` |
 | QEMU/KVM on x86-64 Linux | VirtIO GPU, Venus, and the experimental Yttrium Windows driver | [QEMU setup](docs/qemu.md) |
 
+Using Omarchy's built-in Windows VM? Its launcher runs QEMU inside a Dockur container and connects over FreeRDP. See the [version-specific compatibility notes](docs/omarchy.md) before configuring an existing guest.
+
 The hypervisor and guest driver implement acceleration. The MIT license covers the integration and probe in this repository. Workstation, VMware Tools, Windows, QEMU, Mesa, virglrenderer and Yttrium are obtained separately under their respective licenses.
 
 ## Install on Debian or Ubuntu

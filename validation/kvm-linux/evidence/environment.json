@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-03T04:25:00Z",
+  "host": {
+    "os": "Ubuntu 24.04.4 LTS",
+    "kernel": "7.0.0-44-generic",
+    "cpu_threads": 16,
+    "memory_gib": 62,
+    "gpu": {"name": "AMD Radeon AI PRO R9700", "pci_id": "1002:7551", "pci_address": "0000:0c:00.0", "vram_bytes": 34208743424, "render_node": "/dev/dri/renderD128"},
+    "shared_workloads_preserved": [
+      "a vLLM inference engine holding about 33.97 GB of the 34.21 GB VRAM (same PID and uninterrupted uptime before and after every trial)",
+      "two headless Android emulator QEMU processes using SwiftShader (CPU)",
+      "five running LXD containers unrelated to this lab"
+    ],
+    "host_changes": "none: no apt, sudo, kernel module, boot, sysctl or security change on the host"
+  },
+  "isolation": {
+    "type": "LXD 5.21.10 unprivileged system container",
+    "image": "ubuntu:26.04 (resolute, serial 20261108)",
+    "limits": {"cpu": 4, "memory": "8GiB"},
+    "security": {"privileged": false, "nesting": false, "autostart": false},
+    "devices": {
+      "kvm": "unix-char /dev/kvm, always attached",
+      "render": "unix-char /dev/dri/renderD128, hot-added only for each bounded GPU trial and removed afterwards; no card node, no /dev/udmabuf"
+    },
+    "final_state": "container stopped, render device removed"
+  },
+  "container_stack": {
+    "qemu": "qemu-system-x86 1:10.2.1+ds-1ubuntu3.3 with qemu-system-modules-opengl",
+    "virglrenderer": "libvirglrenderer1 1.2.0-2ubuntu2 plus virgl-server 1.2.0-2ubuntu2 (provides /usr/libexec/virgl_render_server, required for venus=on)",
+    "mesa": "mesa-vulkan-drivers 26.2.4-1ubuntu1~26.04.1 (RADV GFX1201)",
+    "gl_loader": "libopengl0, libgl1, libegl1 (libepoxy aborts QEMU egl-headless without them)",
+    "firmware": "ovmf 2025.11-3ubuntu7.4, OVMF_CODE_4M.fd (no Secure Boot keys enrolled)",
+    "winvm_graphics": "winvm-graphics_0.1.0_amd64.deb sha256 57913d1c83579371de0d0ffea4488eda61e5126c644eec31eec0aa128f7ea1c1"
+  },
+  "guest": {
+    "source_iso": "Win11_24H2_English_x64.iso sha256 b56b911bf18a2ceaeb3904d87e7c770bdf92d3099599d61ac2497b91bf190b11",
+    "edition": "Windows 11 Pro 10.0.26100 (unactivated, generic install key)",
+    "image": "new disposable 64 GiB qcow2 created for this lab only, SATA (AHCI) boot disk, UEFI, 6 GiB RAM, 4 vCPU, no NIC",
+    "guest_only_changes": ["testsigning on", "Yttrium release VirtIOTestCert.cer in LocalMachine Root and TrustedPublisher (the .pfx was not copied)", "hibernation and Fast Startup off", "autologon of a local lab account with a random password generated in the container and not recorded", "logon scheduled task running per-phase payload scripts", "TPM/Secure Boot/RAM/CPU setup checks bypassed with LabConfig"]
+  },
+  "driver": {
+    "release": "arehnman/yttrium-virtio-gpu tag yttrium-experimental-2026-11-02 (prerelease)",
+    "asset": "yttrium-viogpu3d-experimental-2026-11-02.zip sha256 d740f749215de5eb15f055b0f2238c4800b2385960dda450521b9577b35ddc87 (matches the GitHub asset digest)",
+    "package_used": "Install_Debug/Win11/amd64 (PDB files omitted from the payload; the INF does not reference them)",
+    "inf": "viogpu3d.inf DriverVer 11/02/2026,100.2026.11.1, hardware ID PCI\\VEN_1AF4&DEV_1050&SUBSYS_11001AF4&REV_01",
+    "viogpu3d.sys_sha256": "6c13fb227ba4db9d3b7357ed74c42a6d314853a1aed8a897765703ad68e71d56",
+    "viogpu3d.cat_sha256": "37b8d733fd763db5b44fbd7c2c995b70cf340814e9016789ca13147ffc9ffa13",
+    "VirtIOTestCert.cer_sha256": "522be7faa70ff4f663ad528fe726d2bd3c59ba479d70e22f6d3c9b9655ae6899",
+    "certificate": "CN=Virto test certificate, SHA1 0FE9D0A10924022CA38A9E469C88ACF8D882785A, valid 2018-12-11 to 2039-12-31"
+  },
+  "guest_tools": {
+    "source": "exported from the installed .deb with `winvm-graphics export-probe` and `export-probe --presentation`",
+    "d3d11-probe.exe_sha256": "a969bc5f8e27f5541f16f81cfc4a8858a5cc859558c974cd127bb38cdc640c0f",
+    "d3d11-present.exe_sha256": "6ca96d8f73873849ee7f2e95833ae47d4938d00947b781a482be2c5554c12024"
+  }
+}

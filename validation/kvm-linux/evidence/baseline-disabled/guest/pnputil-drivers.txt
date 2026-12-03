@@ -1,0 +1,11 @@
+Microsoft PnP Utility
+
+Published Name:     oem0.inf
+Original Name:      viogpu3d.inf
+Provider Name:      Hardsoft Swed.
+Class Name:         Display
+Class GUID:         {4d36e968-e325-11ce-bfc1-08002be10318}
+Driver Version:     11/02/2026 100.2026.11.1
+Signer Name:        Virto test certificate
+
+

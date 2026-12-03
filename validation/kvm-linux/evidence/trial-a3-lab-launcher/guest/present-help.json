@@ -1,0 +1,1 @@
+{"schema_version":1,"probe":"d3d11-present","started_utc":"2026-12-03T04:17:58.5006331Z","machine":"WVG-VENUS","process_architecture":"x64","status":"help","usage":"d3d11-present.exe [--vendor PCI_ID] [--width 320..3840] [--height 240..2160] [--warmup 0..120] [--frames 2..600] [--help]","exit_code":0}

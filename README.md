@@ -9,6 +9,8 @@ Use one Linux host GPU for the host desktop and a Windows VM. This package confi
 
 Using Omarchy's built-in Windows VM? Its launcher runs QEMU inside a Dockur container and connects over FreeRDP. See the [version-specific compatibility notes](docs/omarchy.md) before configuring an existing guest.
 
+**Verified on Linux.** Windows 11 24H2 rendered on a shared Radeon AI PRO R9700 through QEMU/KVM in two runs. Each checked 1,497,600 pixels with zero mismatches. Linux attributed graphics-engine activity to the VM's renderer processes while an inference engine remained resident on the same GPU. The software-only control correctly failed the hardware check. The tested Yttrium driver is an alpha that requires guest test signing. Its GPU timestamps and the headless display statistics were insufficient to establish throughput or smooth frame delivery. [Native Linux test, versions and raw results](validation/kvm-linux/README.md)
+
 The hypervisor and guest driver implement acceleration. The MIT license covers the integration and probe in this repository. Workstation, VMware Tools, Windows, QEMU, Mesa, virglrenderer and Yttrium are obtained separately under their respective licenses.
 
 ## Install on Debian or Ubuntu

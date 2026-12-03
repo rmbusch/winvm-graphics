@@ -24,7 +24,9 @@ DEFAULT_MAINTAINER = "winvm-graphics contributors <maintainer@example.invalid>"
 PYTHON_DIR = Path("usr/lib/python3/dist-packages")
 DOC_DIR = Path("usr/share/doc") / PACKAGE
 DOCS = ("README.md", "docs/qemu.md", "docs/guest-media.md", "docs/omarchy.md", "guest/README.md", "guest/PRESENT.md",
-        "guest/evidence/native-radeon.json", "packaging/README.md")
+        "guest/evidence/native-radeon.json", "packaging/README.md", "validation/kvm-linux/README.md",
+        "validation/kvm-linux/evidence/environment.json", "validation/kvm-linux/evidence/summary-computed.json",
+        "validation/kvm-linux/evidence/trial-b2-packaged-cli/host/winvm-graphics-qemu-plan.json")
 LAUNCHER = """#!/usr/bin/python3
 from winvm_graphics.cli import main
 
@@ -57,7 +59,8 @@ def unpack_wheel(wheel_path, site_dir):
             raise ValueError(f"wheel is missing the {PACKAGE} console entry point")
 
         names = wheel.namelist()
-        for required in (f"{MODULE}/__init__.py", f"{MODULE}/cli.py", f"{MODULE}/data/d3d11-probe.exe"):
+        for required in (f"{MODULE}/__init__.py", f"{MODULE}/cli.py",
+                         f"{MODULE}/data/d3d11-probe.exe", f"{MODULE}/data/d3d11-present.exe"):
             if required not in names:
                 raise ValueError(f"wheel is missing {required}")
         for member in wheel.infolist():

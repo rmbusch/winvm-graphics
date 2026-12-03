@@ -1,0 +1,8 @@
+2026-12-03T04:21:50.2832271+00:00 boot; uptime_s=36
+2026-12-03T04:21:52.2723756+00:00 device_ok=True status=OK service=VioGpu3D problem=0
+2026-12-03T04:21:55.8496303+00:00 probe vm-list args=[--list-adapters --environment vm] exit=0 elapsed_s=1.6
+2026-12-03T04:22:00.3152015+00:00 probe vm-vendor-1af4 args=[--environment vm --vendor 0x1af4] exit=0 elapsed_s=4.5
+2026-12-03T04:22:01.5518836+00:00 probe present-help args=[--help] exit=0 elapsed_s=1.2
+2026-12-03T04:22:11.1876610+00:00 probe present-960x540 args=[--vendor 0x1af4 --width 960 --height 540] exit=8 elapsed_s=9.6
+2026-12-03T04:22:28.7354699+00:00 dxdiag done
+2026-12-03T04:22:28.7396072+00:00 trial complete

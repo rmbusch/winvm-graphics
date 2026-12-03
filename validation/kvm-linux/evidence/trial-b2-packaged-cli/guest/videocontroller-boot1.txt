@@ -1,0 +1,12 @@
+
+
+Name                   : Yttrium VirtIO GPU 3D controller
+PNPDeviceID            : PCI\VEN_1AF4&DEV_1050&SUBSYS_11001AF4&REV_01\3&11583659&0&08
+DriverVersion          : 100.2026.11.1
+Status                 : OK
+ConfigManagerErrorCode : 0
+AdapterCompatibility   : Hardsoft Swed.
+
+
+
+

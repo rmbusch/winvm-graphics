@@ -1,0 +1,31 @@
+
+
+TimeCreated      : 12/3/2026 12:07:23 PM
+ProviderName     : Service Control Manager
+Id               : 7030
+LevelDisplayName : Error
+Message          : The Printer Extensions and Notifications service is marked as an interactive service.  However, the system is configured to not allow interactive services.  This service may not function properly.
+
+TimeCreated      : 12/3/2026 12:07:20 PM
+ProviderName     : Service Control Manager
+Id               : 7023
+LevelDisplayName : Error
+Message          : The Network List Service service terminated with the following error: 
+                   The device is not ready.
+
+TimeCreated      : 12/3/2026 12:07:20 PM
+ProviderName     : Microsoft-Windows-DistributedCOM
+Id               : 10010
+LevelDisplayName : Error
+Message          : The server {A47979D2-C419-11D9-A5B4-001185AD2B89} did not register with DCOM within the required timeout.
+
+TimeCreated      : 12/3/2026 12:05:20 PM
+ProviderName     : Service Control Manager
+Id               : 7023
+LevelDisplayName : Error
+Message          : The netprofm service terminated with the following error: 
+                   The device is not ready.
+
+
+
+

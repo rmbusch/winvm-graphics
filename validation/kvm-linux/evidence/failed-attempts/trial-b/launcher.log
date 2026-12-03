@@ -1,0 +1,77 @@
+{
+  "written": "/lab/src/probe/d3d11-probe.exe"
+}
+{
+  "written": "/lab/src/probe/d3d11-present.exe"
+}
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+/lab/run/payload-trial-b.iso
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+qemu-system-x86_64: terminating on signal 15 from pid 7804 ()
+{
+  "mode": "launch",
+  "backend": "system",
+  "display": "egl-headless",
+  "persistent": true,
+  "argv": [
+    "/usr/bin/qemu-system-x86_64",
+    "-no-user-config",
+    "-nodefaults",
+    "-accel",
+    "kvm",
+    "-machine",
+    "q35,memory-backend=pc.ram",
+    "-cpu",
+    "host",
+    "-m",
+    "6G",
+    "-smp",
+    "4,sockets=1,cores=4,threads=1",
+    "-object",
+    "memory-backend-memfd,id=pc.ram,size=6G,share=on",
+    "-vga",
+    "none",
+    "-device",
+    "virtio-vga-gl,id=yttrium,blob=on,venus=on,hostmem=4G",
+    "-display",
+    "egl-headless,rendernode=/dev/dri/renderD128",
+    "-monitor",
+    "none",
+    "-serial",
+    "none",
+    "-parallel",
+    "none",
+    "-drive",
+    "if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
+    "-drive",
+    "if=pflash,unit=1,format=raw,file=/lab/vm/trial-b_VARS.fd",
+    "-drive",
+    "if=none,id=bootdisk,format=qcow2,file=/lab/vm/trial-b.qcow2",
+    "-device",
+    "ide-hd,bus=ide.0,drive=bootdisk,bootindex=1",
+    "-drive",
+    "if=none,id=cdrom,media=cdrom,format=raw,readonly=on,file=/lab/run/payload-trial-b.iso",
+    "-device",
+    "ide-cd,bus=ide.1,drive=cdrom",
+    "-device",
+    "qemu-xhci,id=xhci",
+    "-device",
+    "usb-tablet,bus=xhci.0",
+    "-rtc",
+    "base=localtime",
+    "-nic",
+    "none"
+  ],
+  "returncode": 0
+}
+cli launch rc=0

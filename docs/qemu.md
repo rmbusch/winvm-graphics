@@ -8,6 +8,13 @@ This workflow boots an existing x64 Windows image on an x64 Linux host. Windows 
 - `--backend system` uses distro `qemu-system-x86_64` by default. Use a recent QEMU with KVM, `virtio-vga-gl`, shared `memory-backend-memfd`, the chosen OpenGL display, and a virglrenderer build with blob and Venus support. Install the distro's QEMU graphics and display modules if it packages them separately. The matching upstream Flatpak pairs QEMU 11.1.0 with virglrenderer 1.3.0. `--qemu-binary /path/to/qemu-system-x86_64` selects another native build. [Yttrium host setup](https://github.com/arehnman/yttrium-virtio-gpu/#linux-host-setup)
 - NVIDIA requires the matching Flatpak and GTK for this release. AMD and Intel can also use the Flatpak. Download `org.qemu.yttrium.flatpak` from the [v2026-11-02 host release](https://github.com/arehnman/yttrium-qemu-flatpak/releases/tag/v2026-11-02), install it with `flatpak install --user ./org.qemu.yttrium.flatpak` and select `--backend flatpak`. The bundle expects the Freedesktop Platform 25.08 runtime and uses the app ID `org.qemu.yttrium`. Place all media under a directory the app can access at the same path as the host, such as `$HOME/vms`. For distro OVMF under `/usr`, copy the firmware to that directory for Flatpak use. [Flatpak build and runtime details](https://github.com/arehnman/yttrium-qemu-flatpak)
 
+The verified AMD headless build used Ubuntu 26.04 userspace with QEMU 10.2.1, virglrenderer 1.2.0 and Mesa RADV 26.2.4. Install the following on that distribution for an existing UEFI guest. The GL loader and the separate virgl render server are needed when the guest starts using Venus. The system launcher checks these dependencies on the tested distro configuration. Other distributions and custom builds can package them differently. [Native Linux test](../validation/kvm-linux/README.md) · [Ubuntu virgl-server package](https://packages.ubuntu.com/resolute/virgl-server)
+
+```sh
+sudo apt install qemu-system-x86 qemu-system-modules-opengl virgl-server \
+  mesa-vulkan-drivers vulkan-tools libegl1 libegl-mesa0 libopengl0 libgl1 ovmf xorriso
+```
+
 For AMD EGL headless, identify the render node by PCI address, especially on machines with several GPUs. The `vendor` file for AMD normally reads `0x1002`. The `--render-node` option selects the EGL device. Verify the Vulkan device in Windows too, since Venus Vulkan device enumeration is separate.
 
 ```bash
@@ -35,6 +42,8 @@ bcdedit /set testsigning on
 powercfg /hibernate off
 ```
 
+The pinned upstream ZIP includes the private key for its public test certificate. A Windows installation that trusts this certificate accepts other drivers signed with that key. Use the alpha in a disposable VM, separate from a Windows installation containing personal or work data.
+
 ## Launch and verify
 
 Set paths to your own files. `plan` prints JSON containing the exact argument list it would use for the supplied options. It works without KVM and accepts absolute Linux paths when planning from another system. `launch` runs in the foreground and reports JSON when QEMU exits. The launch defaults are 8 GiB RAM, four vCPUs and a 4 GiB host-visible GPU aperture. Both the Windows boot disk and UEFI vars use temporary QEMU overlays unless you pass `--persist`. Firmware code and ISO media are always read-only. Keep enough space in QEMU's temporary filesystem for guest writes. Use `--persist` for installing drivers and keeping Windows changes on files you intend to modify.
@@ -55,14 +64,16 @@ For an AMD server with no window or display server, select EGL headless. For pro
 
 ```bash
 winvm-graphics qemu launch --backend system --display egl-headless \
-  --render-node /dev/dri/renderD128 "${vm[@]}"
+  --render-node /dev/dri/renderD128 --hostmem-gib 1 "${vm[@]}"
 ```
+
+The 1 GiB host-visible aperture above matched the packaged Linux test. It describes a guest address range. It does not reserve 1 GiB of physical GPU memory or limit the VM's total GPU memory use.
 
 For an unattended run, prepare Windows to run the probe in a logged-in local user session using a Task Scheduler logon trigger, and save the report before shutdown. The probe itself renders offscreen. Use the guest console to check which DXGI vendor ID Windows presents and select the Yttrium adapter. A remote desktop session can change which adapters Windows exposes. The commands below are run inside Windows after copying or exporting the [guest probe](../guest/README.md).
 
 ```powershell
 .\d3d11-probe.exe --list-adapters --environment vm
-cmd /c '.\d3d11-probe.exe --environment vm > qemu-guest.json'
+cmd /c '.\d3d11-probe.exe --environment vm --vendor 0x1af4 > qemu-guest.json'
 vulkaninfo --summary
 ```
 

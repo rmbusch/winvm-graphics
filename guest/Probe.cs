@@ -264,6 +264,22 @@ internal static unsafe class Probe
                     RunWorkload(run, workload, options, result);
                 }
             }
+            ClassifyGpuTimings(workloads, report);
+        }
+    }
+
+    private static void ClassifyGpuTimings(List<Json> workloads, Json report)
+    {
+        var ranges = workloads.Select(workload => (Json)workload["gpu_batch_ms"]);
+        bool constant = ranges.Min(range => (double)range["min"]) == ranges.Max(range => (double)range["max"]);
+        report["gpu_timing_observation"] = constant ? "constant_across_all_workloads" : "varying";
+        if (constant)
+        {
+            foreach (Json workload in workloads)
+            {
+                workload["median_gpu_ms_per_draw"] = null;
+                workload["median_gpu_million_pixels_per_second"] = null;
+            }
         }
     }
 

@@ -1,0 +1,5 @@
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+[04:12:08] launch: qemu-system-x86_64 -no-user-config -nodefaults -name wvg-venus -accel kvm -cpu host -m 6G -smp 4,sockets=1,cores=4,threads=1 -machine q35 -vga std -display none -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,unit=1,format=raw,file=/lab/vm/base_VARS.fd -drive if=none,id=bootdisk,format=qcow2,discard=unmap,file=/lab/vm/base.qcow2 -device ide-hd,bus=ide.0,drive=bootdisk,bootindex=1 -drive if=none,id=cd0,media=cdrom,format=raw,readonly=on,file=/lab/run/payload-stage.iso -device ide-cd,bus=ide.1,drive=cd0,bootindex=2 -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -rtc base=localtime -nic none -serial none -parallel none -monitor none -qmp unix:/lab/run/stage.qmp,server=on,wait=off
+[04:13:46] stage: status=exited rc=0 elapsed_s=98
+{"tag": "stage", "status": "exited", "returncode": 0, "elapsed_s": 98, "disk": "/lab/vm/base.qcow2"}

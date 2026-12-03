@@ -122,6 +122,31 @@ class QemuRuntimeTests(unittest.TestCase):
             mock.start()
             self.addCleanup(mock.stop)
 
+    def test_distro_dependencies_deferred_until_guest_boot_are_checked_early(self):
+        exe = "/usr/bin/qemu-system-x86_64"
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            release = Path(directory, "os-release")
+            release.write_text('ID=ubuntu\nVERSION_ID="26.04"\n')
+            server = Path(directory, "virgl_render_server")
+            stack.enter_context(patch.object(qemu, "OS_RELEASE", release))
+            stack.enter_context(patch.object(qemu.os.path, "realpath", side_effect=lambda p: p))
+            stack.enter_context(patch.dict(os.environ, {"RENDER_SERVER_EXEC_PATH": str(server)}, clear=True))
+            loader = stack.enter_context(patch.object(qemu.ctypes, "CDLL", side_effect=OSError))
+            with self.assertRaisesRegex(OSError, "Install libopengl0 or libgl1"):
+                qemu._check_distro_runtime(exe, "egl-headless")
+            self.assertEqual([call.args[0] for call in loader.call_args_list], ["libOpenGL.so.0", "libGL.so.1"])
+            loader.side_effect = [OSError(), object()]
+            with self.assertRaisesRegex(OSError, "Install virgl-server"):
+                qemu._check_distro_runtime(exe, "egl-headless")
+            server.touch()
+            server.chmod(0o755)
+            with patch.object(qemu.os, "access", return_value=True):
+                qemu._check_distro_runtime(exe, "gtk")
+            server.unlink()
+            release.write_text("ID=arch\n")
+            qemu._check_distro_runtime(exe, "gtk")
+            qemu._check_distro_runtime("/opt/yttrium/qemu", "egl-headless")
+
     def test_preflight_runs_paused_qmp_probe_with_selected_binary(self):
         probe_data = [
             {"QMP": {"version": {"qemu": {"major": 11, "minor": 1, "micro": 0}, "package": "distribution"}}},

@@ -1,0 +1,50 @@
+Microsoft PnP Utility
+
+Instance ID:                PCI\VEN_1234&DEV_1111&SUBSYS_11001AF4&REV_02\3&11583659&0&08
+Device Description:         Microsoft Basic Display Adapter
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          (Standard display types)
+Status:                     Disconnected
+Driver Name:                display.inf
+Matching Drivers:
+    Driver Name:            display.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.1
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     PCI\CC_0300
+    Driver Rank:            00FB2006
+    Driver Status:          Best Ranked / Installed
+
+Instance ID:                PCI\VEN_1AF4&DEV_1050&SUBSYS_11001AF4&REV_01\3&11583659&0&08
+Device Description:         Yttrium VirtIO GPU 3D controller
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Hardsoft Swed.
+Status:                     Started
+Driver Name:                oem0.inf
+Matching Drivers:
+    Driver Name:            oem0.inf
+    Original Name:          viogpu3d.inf
+    Provider Name:          Hardsoft Swed.
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         11/02/2026 100.2026.11.1
+    Signer Name:            Virto test certificate
+    Matching Device ID:     PCI\VEN_1AF4&DEV_1050&SUBSYS_11001AF4&REV_01
+    Driver Rank:            00F90000
+    Driver Status:          Best Ranked / Installed
+                            
+    Driver Name:            display.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.1
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     PCI\CC_0300
+    Driver Rank:            00FB2006
+    Driver Status:          Outranked
+
+

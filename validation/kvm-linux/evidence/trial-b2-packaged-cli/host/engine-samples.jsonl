@@ -1,0 +1,9 @@
+winvm-graphics:Noper-clientDRMenginecountersavailableforthisVManddriver.
+winvm-graphics:Noper-clientDRMenginecountersavailableforthisVManddriver.
+{"elapsed_seconds":5.027,"engine_time_ns":{"0000:0c:00.0":{"gfx":3648810,"compute":0}},"new_clients":1,"closed_clients":0,"activity_observed":true,"graphics_activity_observed":true}
+{"elapsed_seconds":5.021,"engine_time_ns":{"0000:0c:00.0":{"gfx":0,"compute":0}},"new_clients":1,"closed_clients":0,"activity_observed":false,"graphics_activity_observed":false}
+{"elapsed_seconds":5.024,"engine_time_ns":{"0000:0c:00.0":{"gfx":74528788,"compute":0}},"new_clients":1,"closed_clients":0,"activity_observed":true,"graphics_activity_observed":true}
+{"elapsed_seconds":5.021,"engine_time_ns":{"0000:0c:00.0":{"gfx":0,"compute":0}},"new_clients":0,"closed_clients":0,"activity_observed":false,"graphics_activity_observed":false}
+{"elapsed_seconds":5.021,"engine_time_ns":{"0000:0c:00.0":{"compute":0,"gfx":0}},"new_clients":0,"closed_clients":0,"activity_observed":false,"graphics_activity_observed":false}
+{"elapsed_seconds":5.026,"engine_time_ns":{"0000:0c:00.0":{"gfx":11389329,"compute":0}},"new_clients":1,"closed_clients":4,"activity_observed":true,"graphics_activity_observed":true}
+winvm-graphics:ThesuppliedPIDmustbelongtoarunningx86-64QEMUprocessvisibletothisuser.

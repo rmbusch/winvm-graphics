@@ -1,5 +1,6 @@
 """Run Windows guests with the Yttrium VirtIO GPU on Linux QEMU/KVM."""
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ FLATPAK_ID = "org.qemu.yttrium"
 QEMU_BINARY = "qemu-system-x86_64"
 KVM_DEVICE = Path("/dev/kvm")
 SYS_DRM = Path("/sys/class/drm")
+OS_RELEASE = Path("/etc/os-release")
 
 
 def add_parser(subparsers):
@@ -174,6 +176,37 @@ def _launch_args(args, prefix, render_node, media):
     return argv
 
 
+def _check_distro_runtime(executable, display):
+    # A custom binary or Flatpak can resolve libraries and helpers in its own prefix.
+    if os.path.realpath(executable) != "/usr/bin/qemu-system-x86_64":
+        return
+    if display == "egl-headless":
+        for library in ("libOpenGL.so.0", "libGL.so.1"):
+            try:
+                ctypes.CDLL(library)
+                break
+            except OSError:
+                continue
+        else:
+            raise OSError("EGL headless needs libOpenGL.so.0 or libGL.so.1. "
+                          "Install libopengl0 or libgl1 on Ubuntu.")
+
+    # Ubuntu 26.04 splits this helper out of libvirglrenderer1. Other builds
+    # can compile in a different location or supply their own renderer.
+    try:
+        lines = OS_RELEASE.read_text().splitlines()
+    except OSError:
+        return
+    release = dict(line.split("=", 1) for line in lines if "=" in line)
+    if (release.get("ID", "").strip('"') != "ubuntu" or
+            release.get("VERSION_ID", "").strip('"') != "26.04" or os.getenv("LD_LIBRARY_PATH")):
+        return
+    server = Path(os.getenv("RENDER_SERVER_EXEC_PATH", "/usr/libexec/virgl_render_server"))
+    if not server.is_file() or not os.access(server, os.X_OK):
+        raise OSError(f"Venus render server missing or not executable: {server}. "
+                      "Install virgl-server for Ubuntu 26.04, or check RENDER_SERVER_EXEC_PATH.")
+
+
 def _host_requirements(args, render_node, prefix):
     if platform.system() != "Linux" or platform.machine().lower() not in ("x86_64", "amd64"):
         raise OSError("QEMU preflight and launch require an x86-64 Linux KVM host")
@@ -252,6 +285,8 @@ def run(args):
         if render_node is not None:
             render_node = os.path.realpath(render_node)
         vendor = _host_requirements(args, render_node, prefix)
+        if args.backend == "system":
+            _check_distro_runtime(prefix[0], args.display)
         if args.qemu_command == "preflight":
             return _preflight(args, prefix, render_node, vendor)
         media = _media_paths(args, check_files=True)

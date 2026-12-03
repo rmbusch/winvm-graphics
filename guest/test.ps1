@@ -59,7 +59,16 @@ if ($candidates.Count -ne 1 -or $candidates[0].luid -ne $data.adapter.luid) {
     throw 'The D3D11 adapter identity differs from the selected DXGI adapter.'
 }
 
+$gpuTimes = @($data.workloads | ForEach-Object { $_.samples } | Select-Object -ExpandProperty gpu_batch_ms -Unique)
+$constant = $gpuTimes.Count -eq 1
+$expectedObservation = if ($constant) { 'constant_across_all_workloads' } else { 'varying' }
+if ($data.gpu_timing_observation -ne $expectedObservation) {
+    throw 'Timestamp classification does not match the measured batches.'
+}
 foreach ($workload in $data.workloads) {
+    if (($null -eq $workload.median_gpu_million_pixels_per_second) -ne $constant) {
+        throw "Unexpected GPU throughput for $($workload.name)."
+    }
     if ($workload.full_verification.pixels_checked -ne $workload.width * $workload.height -or
         $workload.full_verification.mismatches -ne 0 -or
         @($workload.warmup).Count -ne $data.warmup_batches_per_workload -or

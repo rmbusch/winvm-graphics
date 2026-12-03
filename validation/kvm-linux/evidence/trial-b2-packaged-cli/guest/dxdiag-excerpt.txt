@@ -1,0 +1,21 @@
+Operating System: Windows 11 Pro 64-bit (10.0, Build 26100) (26100.ge_release.240331-1435)
+System Manufacturer: QEMU
+System Model: Standard PC (Q35 + ICH9, 2009)
+DirectX Version: DirectX 12
+Display Tab 1: The file C:\WINDOWS\system32\viogpu_d3d10.dll,C:\WINDOWS\system32\viogpu_d3d10.dll,C:\WINDOWS\system32\viogpu_d3d10.dll is not digitally signed, which means that it has not been tested by Microsoft's Windows Hardware Quality Labs (WHQL).  You may be able to get a WHQL logo'd driver from the hardware manufacturer.
+Card name: Yttrium VirtIO GPU 3D controller
+Manufacturer: Hardsoft Swed.
+Chip type: QEMU VIRTIO GPU
+Display Memory: 3068 MB
+Current Mode: 1280 x 800 (32 bit) (60Hz)
+Driver Name: C:\WINDOWS\system32\viogpu_d3d10.dll,C:\WINDOWS\system32\viogpu_d3d10.dll,C:\WINDOWS\system32\viogpu_d3d10.dll
+Driver Version: 100.2026.11.1
+DDI Version: 11.3
+Feature Levels: 11_1,11_0,10_1,10_0,9_3,9_2,9_1
+Driver Model: WDDM 2.0
+Driver Date/Size: 11/2/2026 12:00:00 AM, 14382592 bytes
+WHQL Logo'd: No
+WHQL Date Stamp: None
+Driver Name:
+Driver Version:
+WHQL Logo'd:

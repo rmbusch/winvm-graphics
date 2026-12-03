@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 *.pyc
 /src/winvm_graphics/data/*.exe
+/validation/kvm-linux/evidence/*/host/guest-screendump.png

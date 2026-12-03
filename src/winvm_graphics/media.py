@@ -73,8 +73,9 @@ Pinned Yttrium release
 
 {archive_source}
 Use a guest with QEMU's VirtIO VGA graphics adapter and Venus enabled.
-The experimental driver requires a test certificate and Windows test
-signing. In the guest firmware, turn off Secure Boot if enabled. Boot
+The experimental driver requires Windows test signing. The release publishes
+the signing key, so use a disposable guest when trusting this certificate.
+In the guest firmware, turn off Secure Boot if enabled. Boot
 Windows, then run the following block in an administrator PowerShell.
 
 & {{

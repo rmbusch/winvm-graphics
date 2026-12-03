@@ -1,0 +1,8 @@
+[04:19:29] precheck busy_max_10s=3 vram_free=233779200
+precheck_inference_proc 444238 78447 VLLM::EngineCor
+[04:19:29] render node attached
+[04:20:18] ABORT: vram headroom below 32 MiB (30507008)
+[04:20:18] trial wall_s=46 vram_free_end=30507008
+[04:20:22] render node removed from container
+post_inference_proc 444238 78500 VLLM::EngineCor
+[04:20:22] done

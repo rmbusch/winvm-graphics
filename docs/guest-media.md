@@ -36,6 +36,8 @@ the installation instructions. The driver retains the licenses and notices suppl
 
 ## Attach and verify
 
+The upstream archive includes the private key for the public test certificate. Trusting it in Windows also trusts other drivers signed with that key. Use a disposable guest for this alpha.
+
 Add `--cdrom "$HOME/vms/guest-tools-driver.iso"` to your
 `winvm-graphics qemu launch` options. For the tools-only ISO, substitute its
 path. QEMU attaches it as read-only optical media. See the [QEMU guide](qemu.md)

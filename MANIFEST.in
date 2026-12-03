@@ -7,3 +7,5 @@ include packaging/changelog packaging/postinst packaging/prerm
 recursive-include validation *.md *.json
 recursive-include validation/windows-host/evidence *.txt
 recursive-include validation/windows-host/repro *.ps1 *.in
+recursive-include validation/kvm-linux/evidence *.txt *.exit *.csv *.log *.jsonl
+recursive-include validation/kvm-linux/repro *.py *.sh *.ps1 *.in

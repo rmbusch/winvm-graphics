@@ -1,0 +1,232 @@
+{
+ "trial-a3": {
+  "probe_status": "pass",
+  "adapter": "Yttrium VirtIO GPU 3D controller",
+  "vendor": "0x1AF4",
+  "fl": "11_1",
+  "software": false,
+  "workloads": {
+   "small": {
+    "size": "320x180",
+    "full_px": 57600,
+    "full_mismatch": 0,
+    "sampled_mismatch": 0,
+    "gpu_ms_median": 1,
+    "cpu_ms_median": 17.22727,
+    "cpu_ms_p95": 55.08791,
+    "gpu_ticks": [
+     1000000
+    ]
+   },
+   "medium": {
+    "size": "960x540",
+    "full_px": 518400,
+    "full_mismatch": 0,
+    "sampled_mismatch": 0,
+    "gpu_ms_median": 1,
+    "cpu_ms_median": 6.6905,
+    "cpu_ms_p95": 10.30509,
+    "gpu_ticks": [
+     1000000
+    ]
+   },
+   "large": {
+    "size": "1280x720",
+    "full_px": 921600,
+    "full_mismatch": 0,
+    "sampled_mismatch": 0,
+    "gpu_ms_median": 1,
+    "cpu_ms_median": 9.46564,
+    "cpu_ms_p95": 34.85731,
+    "gpu_ticks": [
+     1000000
+    ]
+   }
+  },
+  "present": {
+   "status": "display_statistics_unavailable",
+   "exit": 8,
+   "presents": 300,
+   "submit_hz": 55.9593776391912,
+   "submit_p50": 17.1794,
+   "display_p50": 33.25272,
+   "coverage": 0.35451505016722407,
+   "display": {
+    "name": "\\\\.\\DISPLAY2",
+    "width": 1280,
+    "height": 800,
+    "remote_session": false
+   }
+  },
+  "host_windows": {
+   "vm-list": {
+    "n": 3,
+    "busy_max": 3,
+    "power_w_max": 18.0,
+    "sclk_mhz_max": 41.0
+   },
+   "vm-vendor-1af4": {
+    "n": 5,
+    "busy_max": 16,
+    "power_w_max": 28.0,
+    "sclk_mhz_max": 1589.0
+   },
+   "present-help": {
+    "n": 2,
+    "busy_max": 3,
+    "power_w_max": 28.0,
+    "sclk_mhz_max": 1052.0
+   },
+   "present-960x540": {
+    "n": 11,
+    "busy_max": 14,
+    "power_w_max": 26.0,
+    "sclk_mhz_max": 1270.0
+   }
+  },
+  "host_trial": {
+   "samples": 102,
+   "busy_max": 16,
+   "power_w_max": 28.0,
+   "sclk_mhz_max": 2332.0,
+   "vram_used_max": 34178281472,
+   "vram_used_min": 33974964224,
+   "gtt_used_max": 363806720,
+   "gtt_used_min": 26128384
+  },
+  "engine": {
+   "samples": 6,
+   "gfx_ns_per5s": [
+    3893014,
+    0,
+    49666683,
+    8892082,
+    0,
+    8161789
+   ],
+   "activity": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true
+   ]
+  }
+ },
+ "trial-b2": {
+  "probe_status": "pass",
+  "adapter": "Yttrium VirtIO GPU 3D controller",
+  "vendor": "0x1AF4",
+  "fl": "11_1",
+  "software": false,
+  "workloads": {
+   "small": {
+    "size": "320x180",
+    "full_px": 57600,
+    "full_mismatch": 0,
+    "sampled_mismatch": 0,
+    "gpu_ms_median": 1,
+    "cpu_ms_median": 34.03713,
+    "cpu_ms_p95": 58.15416,
+    "gpu_ticks": [
+     1000000
+    ]
+   },
+   "medium": {
+    "size": "960x540",
+    "full_px": 518400,
+    "full_mismatch": 0,
+    "sampled_mismatch": 0,
+    "gpu_ms_median": 1,
+    "cpu_ms_median": 6.45766,
+    "cpu_ms_p95": 8.00238,
+    "gpu_ticks": [
+     1000000
+    ]
+   },
+   "large": {
+    "size": "1280x720",
+    "full_px": 921600,
+    "full_mismatch": 0,
+    "sampled_mismatch": 0,
+    "gpu_ms_median": 1,
+    "cpu_ms_median": 4.63897,
+    "cpu_ms_p95": 83.21632,
+    "gpu_ticks": [
+     1000000
+    ]
+   }
+  },
+  "present": {
+   "status": "display_statistics_unavailable",
+   "exit": 8,
+   "presents": 300,
+   "submit_hz": 54.995088671883,
+   "submit_p50": 17.17882,
+   "display_p50": 33.29993,
+   "coverage": 0.32441471571906355,
+   "display": {
+    "name": "\\\\.\\DISPLAY2",
+    "width": 1280,
+    "height": 800,
+    "remote_session": false
+   }
+  },
+  "host_windows": {
+   "vm-list": {
+    "n": 2,
+    "busy_max": 3,
+    "power_w_max": 18.0,
+    "sclk_mhz_max": 41.0
+   },
+   "vm-vendor-1af4": {
+    "n": 6,
+    "busy_max": 4,
+    "power_w_max": 27.0,
+    "sclk_mhz_max": 1799.0
+   },
+   "present-help": {
+    "n": 2,
+    "busy_max": 3,
+    "power_w_max": 18.0,
+    "sclk_mhz_max": 41.0
+   },
+   "present-960x540": {
+    "n": 10,
+    "busy_max": 7,
+    "power_w_max": 29.0,
+    "sclk_mhz_max": 1587.0
+   }
+  },
+  "host_trial": {
+   "samples": 98,
+   "busy_max": 17,
+   "power_w_max": 29.0,
+   "sclk_mhz_max": 1800.0,
+   "vram_used_max": 34166398976,
+   "vram_used_min": 33974964224,
+   "gtt_used_max": 352468992,
+   "gtt_used_min": 26128384
+  },
+  "engine": {
+   "samples": 6,
+   "gfx_ns_per5s": [
+    3648810,
+    0,
+    74528788,
+    0,
+    0,
+    11389329
+   ],
+   "activity": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  }
+ }
+}

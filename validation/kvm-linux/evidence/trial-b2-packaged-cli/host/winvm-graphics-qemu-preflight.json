@@ -1,0 +1,44 @@
+{
+  "mode": "preflight",
+  "backend": "system",
+  "display": "egl-headless",
+  "executable": [
+    "/usr/bin/qemu-system-x86_64"
+  ],
+  "render_node": "/dev/dri/renderD128",
+  "render_node_pci_vendor": "0x1002",
+  "checks": {
+    "qemu_startup": true,
+    "kvm_enabled": true,
+    "host_vulkan_hardware_enumerated": true
+  },
+  "qemu_version": {
+    "qemu": {
+      "micro": 1,
+      "minor": 2,
+      "major": 10
+    },
+    "package": "Debian 1:10.2.1+ds-1ubuntu3.3"
+  },
+  "udmabuf_access": false,
+  "host_vulkan_devices": [
+    {
+      "apiVersion": "1.4.354",
+      "vendorID": "0x1002",
+      "deviceID": "0x7551",
+      "deviceType": "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU",
+      "deviceName": "AMD Radeon AI PRO R9700 (RADV GFX1201)",
+      "driverName": "radv"
+    },
+    {
+      "apiVersion": "1.4.354",
+      "vendorID": "0x10005",
+      "deviceID": "0x0000",
+      "deviceType": "PHYSICAL_DEVICE_TYPE_CPU",
+      "deviceName": "llvmpipe (LLVM 22.1.2, 256 bits)",
+      "driverName": "llvmpipe"
+    }
+  ],
+  "host_vulkan_error": null,
+  "qemu_diagnostics": ""
+}

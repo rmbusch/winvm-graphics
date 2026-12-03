@@ -39,6 +39,8 @@ The GPU timestamp interval brackets the draws. The CPU-observed interval covers 
 
 ## JSON and exit codes
 
+`gpu_timing_observation` records whether the reported duration varied across the three workloads and their samples. When every duration is identical, the probe preserves the raw timestamps and CPU-observed times and leaves the derived per-draw time and GPU throughput null. The Yttrium driver returned exactly 1 ms for every batch on the verified Linux stack. Varying values alone do not guarantee an accurate GPU clock. [Linux guest evidence](../validation/kvm-linux/README.md)
+
 The executable writes one JSON object to stdout for each invocation. A successful render report includes the selected adapter, all enumerated candidates, verification counts and hashes, and timing samples for all three workloads. Verification failures record the first mismatching pixel and total mismatches for the failed batch. `test.ps1` saves a verified result as `build/native.json` or `build/vm.json`, depending on the run label.
 
 | Process exit | Meaning |

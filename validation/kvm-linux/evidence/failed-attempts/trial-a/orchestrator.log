@@ -1,0 +1,8 @@
+[04:14:15] precheck busy_max_10s=3 vram_free=233779200
+precheck_inference_proc 444238 78134 VLLM::EngineCor
+[04:14:16] render node attached
+[04:14:57] qemu exited
+[04:14:57] trial wall_s=38 vram_free_end=233779200
+[04:15:01] render node removed from container
+post_inference_proc 444238 78179 VLLM::EngineCor
+[04:15:01] done

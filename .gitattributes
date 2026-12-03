@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
+# Preserve Windows tool output, including its formatting of empty fields.
+validation/kvm-linux/evidence/**/guest/*.txt -text -whitespace

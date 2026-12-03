@@ -1,0 +1,2 @@
+failed to initialize venus rendererqemu-system-x86_64: virgl could not be initialized: -1
+qemu-system-x86_64: terminating on signal 15 from pid 7214 ()

@@ -2,16 +2,19 @@
 
 Use one Linux host GPU for the host desktop and a Windows VM. This package configures an existing hypervisor, packages a Windows Direct3D 11 verifier, and exposes the evidence needed to tell a working render path from a software fallback.
 
-| Linux host | Guest display stack | Entry point |
-| --- | --- | --- |
-| VMware Workstation Pro on x86-64 Linux | VMware SVGA and the Windows VMware Tools WDDM driver | `winvm-graphics configure` |
-| QEMU/KVM on x86-64 Linux | VirtIO GPU, Venus, and the experimental Yttrium Windows driver | [QEMU setup](docs/qemu.md) |
+| Linux host | Guest display stack | Driver signing | Entry point |
+| --- | --- | --- | --- |
+| VMware Workstation Pro on x86-64 Linux | VMware SVGA and the Windows VMware Tools WDDM driver | Microsoft WHQL | `winvm-graphics configure` |
+| QEMU/KVM or `dockurr/windows` (incl. Omarchy) on x86-64 Linux | Patched `qemu-vmvga` (`vgpu=11` → DXVK → Vulkan) and VMware SVGA 3D (WDDM 2.0, D3D11 FL `11_0`) | Microsoft WHQL (no test signing) | [Patched VMVGA setup](docs/vmvga.md) · `winvm-graphics dockur` · `winvm-graphics qemu --gpu vmvga` |
+| QEMU/KVM on x86-64 Linux | VirtIO GPU, Venus, and the experimental Yttrium Windows driver (D3D11 FL `11_1`) | Test-signed alpha (disposable VM) | [QEMU/Yttrium setup](docs/qemu.md) · `winvm-graphics qemu` |
 
-Using Omarchy's built-in Windows VM? Its launcher runs QEMU inside a Dockur container and connects over FreeRDP. See the [version-specific compatibility notes](docs/omarchy.md) before configuring an existing guest.
+Using Omarchy's built-in Windows VM? Its launcher runs QEMU inside a `dockurr/windows` container and connects over FreeRDP. The patched VMVGA WDDM 2.0 stack is verified on Omarchy + AMD RADV; see [Omarchy setup and compatibility notes](docs/omarchy.md).
 
-**Verified on Linux.** Windows 11 24H2 rendered on a shared Radeon AI PRO R9700 through QEMU/KVM in two runs. Each checked 1,497,600 pixels with zero mismatches. Linux attributed graphics-engine activity to the VM's renderer processes while an inference engine remained resident on the same GPU. The software-only control correctly failed the hardware check. The tested Yttrium driver is an alpha that requires guest test signing. Its GPU timestamps and the headless display statistics were insufficient to establish throughput or smooth frame delivery. [Native Linux test, versions and raw results](validation/kvm-linux/README.md)
+**Verified on Linux.**
+- **QEMU/KVM + Patched VMVGA (`dockurr/windows:6.06`, AMD RADV):** Windows 11 25H2 rendered on a shared AMD Radeon 890M (`1002:150e`) in WDDM 2.0 / D3D11 Feature Level `11_0` using the official WHQL `VMware SVGA 3D` (`9.17.11.4`) driver over FreeRDP at both `1920×1168` and `5120×2120` 5K2K. Checked 1,497,600 pixels with zero mismatches, passed 41/41 WARP differential format checks across all six RADV-emulated formats with zero devcap overrides and zero `CB COMMAND_ERROR`s, ran Edge WebGL 2.0 on ANGLE D3D11 SM 5.0, and attributed host AMD `gfx` engine time to the QEMU process. [VMVGA/RADV validation](validation/vmvga-radv/README.md) · [Build & patch stack](vmvga/README.md)
+- **QEMU/KVM + VirtIO-GPU Venus / Yttrium (AMD RADV):** Windows 11 24H2 rendered on a shared Radeon AI PRO R9700 in two runs. Each checked 1,497,600 pixels with zero mismatches. Linux attributed graphics-engine activity to the VM's renderer processes while an inference engine remained resident on the same GPU. The software-only control correctly failed the hardware check. The tested Yttrium driver is an alpha that requires guest test signing. Its GPU timestamps and the headless display statistics were insufficient to establish throughput or smooth frame delivery. [Native Linux Venus test, versions and raw results](validation/kvm-linux/README.md)
 
-The hypervisor and guest driver implement acceleration. The MIT license covers the integration and probe in this repository. Workstation, VMware Tools, Windows, QEMU, Mesa, virglrenderer and Yttrium are obtained separately under their respective licenses.
+The hypervisor and guest driver implement acceleration. The MIT license covers the integration, packaging and probes in this repository; QEMU patches in `vmvga/patches/` are intended to be applied to QEMU under GPL-2.0-or-later. Workstation, VMware Tools, Windows, QEMU, `qemu-vmvga`, `svga-vgpu`, DXVK, Mesa, virglrenderer, `dockurr/windows` and Yttrium are obtained separately under their respective licenses.
 
 ## Install on Debian or Ubuntu
 

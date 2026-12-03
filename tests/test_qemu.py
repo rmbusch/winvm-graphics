@@ -107,12 +107,65 @@ class QemuPlanTests(unittest.TestCase):
             (("--vnc-display", "0"), "requires egl-headless"),
             ((*EGL, "--vnc-display", "100"), "display number"),
             ((*EGL, "--network", "--vnc-display", "0", "--ssh-port", "5900"), "different TCP ports"),
+            (("--display", "none"), "only supported with --gpu vmvga"),
+            (("--vgpu", "11"), "apply only to --gpu vmvga"),
+            (("--wddm", "2.0"), "apply only to --gpu vmvga"),
+            (("--gbmem-mb", "4095"), "apply only to --gpu vmvga"),
+            (("--gpu", "vmvga", "--backend", "flatpak"), "requires --backend system"),
+            (("--gpu", "vmvga", "--gbmem-mb", "64"), "128\\.\\.4095"),
+            (("--gpu", "vmvga", "--gbmem-mb", "4096"), "128\\.\\.4095"),
         ]
         with patch.object(qemu.subprocess, "run") as process:
             for argv, message in invalid:
                 with self.subTest(argv=argv), self.assertRaisesRegex(ValueError, message):
                     qemu.run(parse("launch", *DISK, *argv))
         process.assert_not_called()
+
+    def test_vmvga_plan_defaults_wddm20_and_headless_display(self):
+        result = qemu.run(parse("plan", "--gpu", "vmvga", "--display", "none",
+                                "--qemu-binary", "/opt/vmvga/qemu-system-x86_64",
+                                *DISK, *OVMF, "--network", "--rdp-port", "13389", "--vnc-display", "1"))
+        self.assertEqual(result["gpu"], "vmvga")
+        self.assertEqual(result["vgpu"], 11)
+        self.assertEqual(result["wddm"], "2.0")
+        self.assertEqual(result["env"], {
+            "VMVGA_CAP2_EXTRA": "0x10000",
+            "VMVGA_HP_QUEUE": "1",
+            "VMVGA_GUESTINFO": "svga.wddm.enableHPQueue=TRUE",
+            "VMVGA_GBMEM_MB": "4095",
+        })
+        self.assertNotIn("VMVGA_DEVCAP_OVERRIDE", result["env"])
+        argv = result["argv"]
+        self.assertEqual(values(argv, "-machine"), ["q35,vmport=on"])
+        self.assertIn("vmvga,vgpu=11", values(argv, "-device"))
+        self.assertEqual(values(argv, "-display"), ["none"])
+        self.assertEqual(values(argv, "-vnc"), ["127.0.0.1:1"])
+        self.assertNotIn("-object", argv)
+
+    def test_vmvga_wddm13_and_custom_gbmem(self):
+        result = qemu.run(parse("plan", "--gpu", "vmvga", "--vgpu", "10", "--wddm", "1.3",
+                                "--gbmem-mb", "2048", *DISK))
+        self.assertEqual(result["vgpu"], 10)
+        self.assertEqual(result["wddm"], "1.3")
+        self.assertEqual(result["env"], {
+            "VMVGA_CAP2_EXTRA": "0x10000",
+            "VMVGA_GBMEM_MB": "2048",
+        })
+        self.assertIn("vmvga,vgpu=10", values(result["argv"], "-device"))
+        self.assertEqual(values(result["argv"], "-display"), ["gtk"])
+
+    def test_recorded_b2_venus_plan_remains_unchanged(self):
+        recorded = Path(__file__).resolve().parents[1] / (
+            "validation/kvm-linux/evidence/trial-b2-packaged-cli/host/winvm-graphics-qemu-plan.json"
+        )
+        result = qemu.run(parse(
+            "plan", "--display", "egl-headless", "--render-node", "/dev/dri/renderD128",
+            "--disk", "/lab/vm/trial-b2.qcow2", "--disk-format", "qcow2",
+            "--uefi-code", "/usr/share/OVMF/OVMF_CODE_4M.fd", "--uefi-vars", "/lab/vm/trial-b2_VARS.fd",
+            "--cdrom", "/lab/run/payload-trial-b2.iso", "--persist", "--memory-gib", "6",
+            "--cpus", "4", "--hostmem-gib", "1",
+        ))
+        self.assertEqual(result, json.loads(recorded.read_text(encoding="utf-8")))
 
 
 class QemuRuntimeTests(unittest.TestCase):
@@ -256,6 +309,52 @@ class QemuRuntimeTests(unittest.TestCase):
             image.touch()
             with self.assertRaisesRegex(ValueError, "must be separate files"):
                 qemu.run(parse("launch", "--disk", str(image), "--disk-format", "raw", "--cdrom", str(image)))
+
+    def test_vmvga_preflight_requires_kvm_backdoor_and_passes_env(self):
+        probe_output = '\n'.join(map(json.dumps, [
+            {"QMP": {"version": {"qemu": {"major": 11, "minor": 1, "micro": 1}, "package": "vmvga"}}},
+            {"return": {}, "id": "qmp_capabilities"},
+            {"return": {"present": True, "enabled": True}, "id": "query-kvm"},
+            {"return": {}, "id": "quit"},
+        ]))
+        vk_output = ("GPU0:\n  deviceType = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU\n  deviceName = Radeon 890M\n"
+                     "  vendorID = 0x1002\n  deviceID = 0x150e\n")
+        args = parse("preflight", "--gpu", "vmvga", "--display", "none",
+                     "--qemu-binary", "/opt/vmvga/qemu-system-x86_64")
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            backdoor = Path(directory, "enable_vmware_backdoor")
+            backdoor.write_text("N\n")
+            stack.enter_context(patch.object(qemu, "KVM_VMWARE_BACKDOOR", backdoor))
+            stack.enter_context(patch.object(qemu.shutil, "which", side_effect=lambda name: name))
+            stack.enter_context(patch.object(qemu.os, "access", return_value=True))
+            distro = stack.enter_context(patch.object(qemu, "_check_distro_runtime"))
+            with self.assertRaisesRegex(OSError, "enable_vmware_backdoor"):
+                qemu.run(args)
+            distro.assert_not_called()
+
+            backdoor.write_text("Y\n")
+            qmp_result = subprocess.CompletedProcess([], 0, probe_output, "")
+            process = stack.enter_context(patch.object(qemu.subprocess, "run", return_value=qmp_result))
+            stack.enter_context(patch.object(qemu.host, "command", return_value=(vk_output, None)))
+            result = qemu.run(args)
+        self.assertTrue(result["checks"]["kvm_vmware_backdoor"])
+        self.assertEqual(result["gpu"], "vmvga")
+        self.assertEqual(result["wddm"], "2.0")
+        self.assertEqual(process.call_args.kwargs["env"]["VMVGA_HP_QUEUE"], "1")
+        self.assertEqual(process.call_args.kwargs["env"]["VMVGA_GBMEM_MB"], "4095")
+
+    def test_vmvga_launch_passes_environment_variables(self):
+        with tempfile.TemporaryDirectory() as directory:
+            disk = Path(directory, "win11.qcow2")
+            disk.write_bytes(b"fixture")
+            args = parse("launch", "--gpu", "vmvga", "--display", "none",
+                         "--disk", str(disk), "--disk-format", "qcow2")
+            with patch.object(qemu, "_host_requirements", return_value=None):
+                with patch.object(qemu.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as process:
+                    result = qemu.run(args)
+            self.assertEqual(result["returncode"], 0)
+            self.assertEqual(process.call_args.kwargs["env"]["VMVGA_CAP2_EXTRA"], "0x10000")
+            self.assertEqual(process.call_args.kwargs["env"]["VMVGA_GUESTINFO"], "svga.wddm.enableHPQueue=TRUE")
 
 
 if __name__ == "__main__":

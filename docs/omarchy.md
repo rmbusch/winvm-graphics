@@ -1,6 +1,48 @@
-# Omarchy Windows VM and Venus graphics
+# Omarchy Windows VM graphics (Patched VMVGA and Venus)
 
-**Assessment as of 2026-12-02, x86-64.** Omarchy's stock Windows VM uses a 2D VirtIO adapter. Dockur Windows v6.06 has an opt-in Venus renderer, making it a candidate for running Yttrium workloads over the existing FreeRDP connection. Compatibility of the test-signed Yttrium driver with this QEMU/renderer pair in a Windows 11 RDP session remains unverified. This assessment uses upstream source and published image contents. [Omarchy v4.5.0](https://github.com/omacom/omarchy/releases/tag/v4.5.0) · [Omarchy v4.6.0-rc3](https://github.com/omacom/omarchy/releases/tag/v4.6.0-rc3) · [Dockur v6.06](https://github.com/dockur/windows/releases/tag/v6.06)
+**Status as of 2026-12-03, x86-64.** Omarchy's stock Windows VM runs `dockurr/windows` with a 2D VirtIO adapter and connects over FreeRDP (`xfreerdp3`). Two 3D shared-GPU paths exist on `dockurr/windows:6.06`:
+
+1. **Patched VMVGA (`vgpu=11` → DXVK → Vulkan/RADV) + WHQL VMware SVGA 3D — Verified on Omarchy.** Tested on an AMD Radeon 890M (`1002:150e`, Mesa RADV) with Windows 11 25H2 over FreeRDP 3 at both `1920×1168` (`/gfx:AVC444`) and `5120×2120` 5K2K (`/gfx:RFX`). Delivers full **WDDM 2.0** and **Direct3D 11 Feature Level `11_0` (Shader Model 5.0)** with the official Microsoft WHQL `VMware SVGA 3D` (`9.17.11.4`) driver, **zero Windows test signing**, **zero devcap spoofing**, **41/41 WARP differential format checks passing**, and **zero `CB COMMAND_ERROR`s**. [VMVGA setup guide](vmvga.md) · [VMVGA/RADV validation](../validation/vmvga-radv/README.md)
+2. **Dockur built-in VirtIO-GPU Venus + experimental Yttrium driver — Unverified over FreeRDP.** `dockurr/windows:6.06` ships an opt-in Venus renderer, but the experimental test-signed Yttrium guest driver requires Windows test signing and remains unverified inside an Omarchy Windows 11 FreeRDP session. [Omarchy v4.5.0](https://github.com/omacom/omarchy/releases/tag/v4.5.0) · [Omarchy v4.6.0-rc3](https://github.com/omacom/omarchy/releases/tag/v4.6.0-rc3) · [Dockur v6.06](https://github.com/dockur/windows/releases/tag/v6.06)
+
+## Recommended Omarchy setup: Patched VMVGA (WDDM 2.0, WHQL)
+
+This keeps Omarchy's existing `/var/lib/omarchy/windows/docker-compose.yml` structure, `PROTECT: "Y"` safety flag, `0640` permissions, and pinned per-user bind mounts (`~/.windows` → `/storage`, `~/Windows` → `/shared`).
+
+1. **Enable host KVM VMware backdoor:**
+
+   ```sh
+   echo 'options kvm enable_vmware_backdoor=1' | sudo tee /etc/modprobe.d/kvm-vmware-backdoor.conf
+   # Stop any running VM first, then reload kvm (use kvm_intel on Intel CPUs) or reboot:
+   sudo modprobe -r kvm_amd kvm && sudo modprobe kvm enable_vmware_backdoor=1 && sudo modprobe kvm_amd
+   ```
+
+2. **Build the local patched Dockur image** from this repository:
+
+   ```sh
+   DOCKER_BUILDKIT=1 docker build -t dockurr-windows-vmvga:local vmvga/
+   ```
+
+3. **Back up `~/.windows` while the VM is stopped**, then preview and apply the Compose update with `winvm-graphics dockur`:
+
+   ```sh
+   sudo docker-compose -f /var/lib/omarchy/windows/docker-compose.yml down
+   cp -a --reflink=auto --sparse=always ~/.windows ~/.windows.pre-gpu-backup
+
+   sudo winvm-graphics dockur configure /var/lib/omarchy/windows/docker-compose.yml --gpu vmvga
+   sudo winvm-graphics dockur configure /var/lib/omarchy/windows/docker-compose.yml --gpu vmvga --apply
+   ```
+
+   Start the VM using Omarchy's normal launcher (or `sudo PKEXEC_UID="$(id -u)" /usr/bin/omarchy-windows-vm __priv up`) so Omarchy validates the per-user bind mounts.
+
+4. **Install the official WHQL `VMware SVGA 3D` display driver** inside Windows using `guest/install-vmware-svga3d.ps1 -InstallerPath ... -EnableRdpHardwareGpu -Restart`, then verify inside the FreeRDP session with `d3d11-probe.exe --environment vm --vendor 0x15ad`. See [docs/vmvga.md](vmvga.md) for Chromium/Edge `ignore-gpu-blocklist` and host `winvm-graphics sample` verification.
+
+To roll back to Omarchy's stock 2D VirtIO configuration at any time:
+
+```sh
+sudo docker-compose -f /var/lib/omarchy/windows/docker-compose.yml down
+sudo winvm-graphics dockur restore /var/lib/omarchy/windows/docker-compose.yml --apply
+```
 
 ## What Omarchy launches
 
@@ -35,15 +77,14 @@ A local viewer can avoid RDP encoding and decoding. Host-visible Venus memory al
 
 ## Check an existing RDP session
 
-A FreeRDP 3 client authenticated to a Windows 11 VMware guest in a separate lab. A D3D11 application inside that session selected VMware SVGA and passed its pixel checks. Windows submitted frames at about 32 per second. The virtual driver did not provide usable refresh counters and the client display was headless. The Linux KVM test verified Yttrium rendering at the guest console. Combining Yttrium with Omarchy's Dockur and FreeRDP path still requires a test on that stack. [FreeRDP guest evidence](../validation/rdp/README.md) · [Linux KVM evidence](../validation/kvm-linux/README.md)
-
-Run these commands in the open Windows RDP session with the [built guest probe](../guest/README.md) on hand. The optional Vulkan check uses an already installed `vulkaninfo`. These checks leave guest settings and drivers intact.
+For the verified patched VMVGA stack on Omarchy, run inside the open Windows FreeRDP session:
 
 ```powershell
 Get-PnpDevice -Class Display -PresentOnly | Select-Object Status,FriendlyName,InstanceId
 .\d3d11-probe.exe --list-adapters --environment vm
-.\d3d11-probe.exe --environment vm --vendor 0x1af4
-vulkaninfo --summary
+.\d3d11-probe.exe --environment vm --vendor 0x15ad
 ```
 
-Look for the Yttrium adapter (`VEN_1AF4&DEV_1050`), a passing run that selected that adapter, and a `Virtio-GPU Venus (...)` Vulkan device naming the intended host GPU. Confirm the running image digest, QEMU command line and selected render node on the host before attributing a pass to hardware Venus. AVC444 describes RDP transport encoding. If the probe sees only a software adapter or fails to select Yttrium, report the RDP result and compare with a guest console test. Windows can expose different rendering paths in remote and console sessions. [Yttrium PCI IDs](https://github.com/arehnman/yttrium-virtio-gpu/blob/yttrium-experimental-2026-11-02/viogpu/viogpu3d/viogpu3d_x64.inx#L44-L47) · [Microsoft WDDM session behavior](https://learn.microsoft.com/en-us/windows/win32/termserv/consoles-vs-terminals#wddm-graphics-adapters-and-terminals)
+Look for `VMware SVGA 3D` (`VEN_15AD&DEV_0405`), `feature_level: 11_0`, and `0` pixel mismatches.
+
+If testing the experimental VirtIO-GPU Venus / Yttrium path instead, replace `--vendor 0x15ad` with `--vendor 0x1af4` (`VEN_1AF4&DEV_1050`) and check `vulkaninfo --summary` for a `Virtio-GPU Venus (...)` device naming the intended host GPU. Confirm the running image digest, QEMU command line and selected render node on the host before attributing a pass to hardware acceleration. AVC444 describes RDP transport encoding. If the probe sees only a software adapter inside an RDP session, confirm the Windows Terminal Services hardware GPU policy (`bEnumerateHWBeforeSW = 1`) is set and compare with a guest console test. [VMVGA/RADV validation](../validation/vmvga-radv/README.md) · [FreeRDP guest evidence](../validation/rdp/README.md) · [Linux KVM evidence](../validation/kvm-linux/README.md) · [Microsoft WDDM session behavior](https://learn.microsoft.com/en-us/windows/win32/termserv/consoles-vs-terminals#wddm-graphics-adapters-and-terminals)

@@ -1,5 +1,7 @@
 # Shared GPU with QEMU/KVM and Yttrium
 
+> **Looking for a Microsoft WHQL driver without Windows test signing?** `winvm-graphics` also supports QEMU/KVM with patched `qemu-vmvga` (`--gpu vmvga`) and `dockurr/windows` (`winvm-graphics dockur`), delivering WDDM 2.0 and Direct3D 11 Feature Level `11_0` using the official WHQL **VMware SVGA 3D** driver. See [docs/vmvga.md](vmvga.md).
+
 This workflow boots an existing x64 Windows image on an x64 Linux host. Windows sees an accelerated VirtIO VGA adapter. The Yttrium guest driver translates Direct3D work to Vulkan, and Venus carries the work to the host's Vulkan driver through virglrenderer. Linux retains use of the GPU. The target guest release is [Yttrium experimental 2026-11-02](https://github.com/arehnman/yttrium-virtio-gpu/releases/tag/yttrium-experimental-2026-11-02).
 
 ## Host prerequisites

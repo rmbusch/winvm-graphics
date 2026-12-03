@@ -23,8 +23,9 @@ PYTHON_MIN = "3.9"
 DEFAULT_MAINTAINER = "winvm-graphics contributors <maintainer@example.invalid>"
 PYTHON_DIR = Path("usr/lib/python3/dist-packages")
 DOC_DIR = Path("usr/share/doc") / PACKAGE
-DOCS = ("README.md", "docs/qemu.md", "docs/guest-media.md", "docs/omarchy.md", "guest/README.md", "guest/PRESENT.md",
-        "guest/evidence/native-radeon.json", "packaging/README.md", "validation/kvm-linux/README.md",
+DOCS = ("README.md", "docs/qemu.md", "docs/vmvga.md", "docs/guest-media.md", "docs/omarchy.md", "guest/README.md",
+        "guest/PRESENT.md", "guest/evidence/native-radeon.json", "packaging/README.md", "vmvga/README.md",
+        "validation/kvm-linux/README.md", "validation/vmvga-radv/README.md",
         "validation/kvm-linux/evidence/environment.json", "validation/kvm-linux/evidence/summary-computed.json",
         "validation/kvm-linux/evidence/trial-b2-packaged-cli/host/winvm-graphics-qemu-plan.json",
         "validation/rdp/README.md", "validation/rdp/repro/in-session.ps1")

@@ -55,3 +55,17 @@ The executable writes one JSON object to stdout for each invocation. A successfu
 
 - [Native result](evidence/native-radeon.json) with the AMD Radeon RX 7900 XTX, PCI `0x1002:0x744C`, driver `32.0.31021.5001`. The full checks covered 1,497,600 pixels with zero mismatches. The smoke test also exercised enumeration, missing-vendor rejection, and invalid arguments. An explicit request for the Microsoft Basic Render Driver vendor returned exit 3. A separate build with one extra XOR in the pixel shader returned exit 5 and reported all 57,600 pixels in the first workload as mismatches.
 The hostname in the published native report is redacted.
+
+## Additional VMVGA / Feature Level 11_0 tools
+
+For verifying patched `qemu-vmvga` on AMD RADV (or any Feature Level `11_0` adapter), `guest/` also includes two optional source-only tests and a WHQL driver helper:
+
+- `FormatTest.cs` (`d3d11-format-test.exe`): 41-case differential test comparing the hardware adapter against Microsoft WARP across the six formats emulated for RADV (`R8G8_B8G8_UNORM`, `G8R8_G8B8_UNORM`, `R32G32B32_{FLOAT,UINT,SINT,TYPELESS}`), including 1D/2D/3D/Cube/Array textures, odd-width mip chains, partial updates, copies, linear sampling, staging readback, and native `R32G32B32_FLOAT` vertex buffers.
+- `LargeSurfaceTest.cs` (`d3d11-large-surface.exe`): allocates, clears, and reads back a `>4096px` render target (default `5120 × 2120` BGRA8) to confirm Feature Level `11_0` texture ceilings and memory handling past Feature Level `9_3`'s `4096px` limit.
+- `install-vmware-svga3d.ps1`: extracts and installs the official Microsoft WHQL **VMware SVGA 3D** WDDM driver (`Win10\vm3d.inf`) from a user-supplied VMware Tools x64 installer or extracted directory, and optionally sets the Windows RDP hardware graphics adapter policy (`bEnumerateHWBeforeSW = 1`).
+
+```powershell
+.\build-vmvga-tests.ps1
+.\build\d3d11-format-test.exe --vendor 0x15ad
+.\build\d3d11-large-surface.exe --vendor 0x15ad --width 5120 --height 2120 --iterations 20
+```

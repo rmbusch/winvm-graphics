@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import sys
 
-from . import activity, host, media, qemu, vmx
+from . import activity, dockur, host, media, qemu, vmx
 
 
 def main(argv=None):
@@ -32,11 +32,14 @@ def main(argv=None):
     cmd.add_argument("--presentation", action="store_true", help="export the visible frame-pacing benchmark")
     media.add_parser(commands)
     qemu.add_parser(commands)
+    dockur.add_parser(commands)
     args = parser.parse_args(argv)
     status = 0
     try:
         if args.command == "qemu":
             result = qemu.run(args)
+        elif args.command == "dockur":
+            result = dockur.run(args)
         elif args.command == "guest-media":
             result = media.run(args)
         elif args.command == "doctor":

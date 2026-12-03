@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ] || [ "$1" = abort-upgrade ] || [ "$1" = abort-remove ] || [ "$1" = abort-deconfigure ]; then
+    /usr/bin/py3compile -p winvm-graphics -V 3.9-
+fi

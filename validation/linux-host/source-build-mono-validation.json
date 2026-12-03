@@ -1,0 +1,176 @@
+{
+  "mcs_version": "Mono C# compiler version 6.8.0.105",
+  "sdist_filename": "winvm_graphics-0.1.0.tar.gz",
+  "linux_built_wheel": {
+    "filename": "winvm_graphics-0.1.0-py3-none-any.whl",
+    "size_bytes": 31557,
+    "sha256": "ed116febb87b4f854df4e9b19ca030fd17e754dccf47a93c3d60127add860393",
+    "members": [
+      "winvm_graphics-0.1.0.dist-info/METADATA",
+      "winvm_graphics-0.1.0.dist-info/RECORD",
+      "winvm_graphics-0.1.0.dist-info/WHEEL",
+      "winvm_graphics-0.1.0.dist-info/entry_points.txt",
+      "winvm_graphics-0.1.0.dist-info/licenses/LICENSE",
+      "winvm_graphics-0.1.0.dist-info/top_level.txt",
+      "winvm_graphics/__init__.py",
+      "winvm_graphics/activity.py",
+      "winvm_graphics/cli.py",
+      "winvm_graphics/data/d3d11-probe.exe",
+      "winvm_graphics/host.py",
+      "winvm_graphics/qemu.py",
+      "winvm_graphics/vmx.py"
+    ]
+  },
+  "pip_install_linux_wheel": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "--no-deps",
+      "--no-index",
+      "/tmp/winvm-src-test/winvm_graphics-0.1.0/dist/winvm_graphics-0.1.0-py3-none-any.whl"
+    ],
+    "rc": 0,
+    "stdout": "Processing ./winvm_graphics-0.1.0/dist/winvm_graphics-0.1.0-py3-none-any.whl\nInstalling collected packages: winvm-graphics\nSuccessfully installed winvm-graphics-0.1.0",
+    "stderr": ""
+  },
+  "unittest_from_sdist": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "/tmp/winvm-src-test/winvm_graphics-0.1.0/tests",
+      "-v"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": "test_apply_repair_retry_restore_after_boot (test_workstation.WorkstationTests.test_apply_repair_retry_restore_after_boot) ... ok\ntest_drm_usage (test_workstation.WorkstationTests.test_drm_usage) ... ok\ntest_preview_keeps_original_bytes (test_workstation.WorkstationTests.test_preview_keeps_original_bytes) ... ok\ntest_radv_needs_rejection_and_presentation_on_same_device (test_workstation.WorkstationTests.test_radv_needs_rejection_and_presentation_on_same_device) ... ok\ntest_recover_interrupted_apply (test_workstation.WorkstationTests.test_recover_interrupted_apply) ... ok\ntest_reject_saved_locked_malformed_or_duplicate (test_workstation.WorkstationTests.test_reject_saved_locked_malformed_or_duplicate) ... ok\ntest_renderer_uses_effective_capability (test_workstation.WorkstationTests.test_renderer_uses_effective_capability) ... ok\ntest_vulkan_summary (test_workstation.WorkstationTests.test_vulkan_summary) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.017s\n\nOK"
+  },
+  "cli_help": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/winvm-graphics",
+      "--help"
+    ],
+    "rc": 0,
+    "stdout": "usage: winvm-graphics [-h]\n                      {doctor,configure,restore,renderer,sample,export-probe,qemu}\n                      ...\n\nShared graphics for Windows virtual machines\n\npositional arguments:\n  {doctor,configure,restore,renderer,sample,export-probe,qemu}\n    doctor              check Linux Workstation host prerequisites\n    configure           preview or apply a Workstation VMX configure operation\n    restore             preview or apply a Workstation VMX restore operation\n    renderer            inspect the guest 3D capability in the VM's vmware.log\n    sample              measure Linux GPU engine activity for one running\n                        Workstation VM\n    export-probe        copy the bundled D3D11 verifier for use inside Windows\n    qemu                use a shared host GPU with Linux QEMU/KVM\n\noptions:\n  -h, --help            show this help message and exit",
+    "stderr": ""
+  },
+  "doctor": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/winvm-graphics",
+      "doctor"
+    ],
+    "rc": 1,
+    "stdout": "{\n  \"host\": \"Linux\",\n  \"machine\": \"x86_64\",\n  \"checks\": {\n    \"linux_x86_64\": true,\n    \"graphical_session\": false,\n    \"workstation\": false,\n    \"vmmon_access\": false,\n    \"hardware_vulkan_device\": false\n  },\n  \"workstation_version\": null,\n  \"workstation_error\": \"[Errno 2] No such file or directory: 'vmware'\",\n  \"vmrun\": null,\n  \"render_node_access\": {\n    \"renderD128\": true\n  },\n  \"vulkan_devices\": [\n    {\n      \"apiVersion\": \"1.4.318\",\n      \"deviceType\": \"PHYSICAL_DEVICE_TYPE_CPU\",\n      \"deviceName\": \"llvmpipe (LLVM 20.1.2, 256 bits)\",\n      \"driverName\": \"llvmpipe\"\n    }\n  ],\n  \"vulkan_error\": null,\n  \"next_steps\": [\n    \"Run in a terminal in the local graphical desktop session.\",\n    \"Install VMware Workstation Pro and ensure vmware is on PATH.\",\n    \"Check the Workstation vmmon module for the running kernel and user access to /dev/vmmon.\",\n    \"Install the GPU vendor's 64-bit Vulkan driver and vulkan-tools. Check vulkaninfo --summary in the desktop session.\"\n  ]\n}",
+    "stderr": ""
+  },
+  "renderer_real_log": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/winvm-graphics",
+      "renderer",
+      "/tmp/winvm-src-test/logs/vmware-active-sanitized.log"
+    ],
+    "rc": 0,
+    "stdout": "{\n  \"status\": \"3d-advertised\",\n  \"guest_3d_capability\": true,\n  \"renderer\": \"ISBRenderer (DX11Renderer)\"\n}",
+    "stderr": ""
+  },
+  "export_probe_mono": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/winvm-graphics",
+      "export-probe",
+      "/tmp/winvm-src-test/d3d11-probe-mono.exe"
+    ],
+    "rc": 0,
+    "stdout": "{\n  \"written\": \"/tmp/winvm-src-test/d3d11-probe-mono.exe\"\n}",
+    "stderr": ""
+  },
+  "mono_probe_pe": {
+    "size_bytes": 32256,
+    "sha256": "ae72415406453ac985b2d0eb9ff9a325d2cf40a01de9337e0c5b5717680841c3",
+    "pe_sig": "PE\u0000\u0000",
+    "machine": "0x8664",
+    "opt_magic": "0x20b",
+    "is_pe32plus_amd64": true,
+    "file_cmd": "PE32+ executable (console) x86-64 Mono/.Net assembly, for MS Windows, 3 sections"
+  },
+  "win_probe_pe": {
+    "size_bytes": 32768,
+    "sha256": "8e4e1fad2e4454dae47271e15f5817dcf9f4c5a51a6564b1e5e31636d10356f4",
+    "pe_sig": "PE\u0000\u0000",
+    "machine": "0x8664",
+    "opt_magic": "0x20b",
+    "is_pe32plus_amd64": true,
+    "file_cmd": "PE32+ executable (console) x86-64 Mono/.Net assembly, for MS Windows, 2 sections"
+  },
+  "configure_preview": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/winvm-graphics",
+      "configure",
+      "/tmp/winvm-src-test/vm-smoke/Win11.vmx"
+    ],
+    "rc": 0,
+    "stdout": "{\n  \"mode\": \"preview\",\n  \"changes\": {\n    \"mks.enable3d\": {\n      \"from\": null,\n      \"to\": \"TRUE\"\n    }\n  }\n}",
+    "stderr": ""
+  },
+  "configure_apply": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/winvm-graphics",
+      "configure",
+      "/tmp/winvm-src-test/vm-smoke/Win11.vmx",
+      "--apply"
+    ],
+    "rc": 0,
+    "stdout": "{\n  \"mode\": \"apply\",\n  \"changes\": {\n    \"mks.enable3d\": {\n      \"from\": null,\n      \"to\": \"TRUE\"\n    }\n  }\n}",
+    "stderr": ""
+  },
+  "restore_apply": {
+    "cmd": [
+      "/tmp/winvm-src-test/run-venv/bin/winvm-graphics",
+      "restore",
+      "/tmp/winvm-src-test/vm-smoke/Win11.vmx",
+      "--apply"
+    ],
+    "rc": 0,
+    "stdout": "{\n  \"mode\": \"apply\",\n  \"changes\": {\n    \"mks.enable3d\": {\n      \"from\": \"TRUE\",\n      \"to\": null\n    }\n  }\n}",
+    "stderr": ""
+  },
+  "restore_exact_match": true,
+  "windows_native_execution_of_mono_built_probe": {
+    "list_adapters": {
+      "command": "d3d11-probe-mono.exe --list-adapters",
+      "exit_code": 0,
+      "status": "pass",
+      "selected_eligible_gpu": "AMD Radeon RX 7900 XTX (0x1002:0x744C)",
+      "software_adapter_rejected": "Microsoft Basic Render Driver (0x1414:0x008C)"
+    },
+    "render_verification": {
+      "command": "d3d11-probe-mono.exe --environment native --vendor 0x1002",
+      "exit_code": 0,
+      "status": "pass",
+      "feature_level": "11_1",
+      "adapter": "AMD Radeon RX 7900 XTX (0x1002:0x744C)",
+      "workloads": {
+        "small_320x180": {
+          "full_pixels_checked": 57600,
+          "mismatches": 0,
+          "median_gpu_batch_ms": 0.09352
+        },
+        "medium_640x360": {
+          "mismatches": 0,
+          "median_gpu_batch_ms": 0.24532
+        },
+        "large_1280x720": {
+          "full_pixels_checked": 921600,
+          "mismatches": 0,
+          "median_gpu_batch_ms": 0.49196
+        }
+      }
+    }
+  },
+  "sdist_build_warnings": [
+    "warning: no files found matching '*.md' under directory 'docs'"
+  ]
+}

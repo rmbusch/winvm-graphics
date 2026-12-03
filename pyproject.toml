@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "winvm-graphics"
+version = "0.1.0"
+description = "Configure and measure shared GPU acceleration for Windows guests on QEMU/KVM and VMware Workstation"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{name = "winvm-graphics contributors"}]
+classifiers = ["Operating System :: POSIX :: Linux", "Topic :: System :: Emulators"]
+
+[project.scripts]
+winvm-graphics = "winvm_graphics.cli:main"
+
+[tool.setuptools.package-data]
+winvm_graphics = ["data/*.exe"]

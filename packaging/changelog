@@ -1,0 +1,5 @@
+winvm-graphics (0.1.0) unstable; urgency=medium
+
+  * Package the host CLI, Windows x64 Direct3D 11 tools and project documentation.
+
+ -- winvm-graphics contributors <maintainer@example.invalid>  Wed, 02 Dec 2026 00:00:00 +0000

@@ -1,0 +1,156 @@
+{
+  "host_platform": {
+    "os": "Windows 11 x64",
+    "cpu": "AMD Ryzen 7 7700X 8-Core Processor (VirtualizationFirmwareEnabled=True)",
+    "gpu": "AMD Radeon RX 7900 XTX",
+    "hypervisor_present": true,
+    "vbs_status": 2,
+    "hvci_running": true,
+    "vmware_workstation_version": "17.5.1 build-23298084",
+    "vmware_monitor_mode": "ULM (Windows Hypervisor Platform)"
+  },
+  "guest_vm": {
+    "image": "Ubuntu 24.04.5 LTS cloud image (noble-server-cloudimg-amd64.vmdk)",
+    "image_sha256": "9a1e3959c9f4ad9d4752101fd4ff9a43191fb7d72e61fa20e033f9fd235ce794",
+    "virtual_hw_version": 21,
+    "vcpus": 4,
+    "memory_mib": 8192,
+    "svga_3d_enabled": true
+  },
+  "vmware_log_excerpts": {
+    "vhv_enable_true_failure": [
+      "2026-12-03T03:39:21.455Z In(05) vmx DICT                vhv.enable = \"TRUE\"",
+      "2026-12-03T03:39:21.457Z In(05) vmx Monitor Mode: ULM",
+      "2026-12-03T03:39:22.201Z In(05) vmx [msg.cpuid.noVHVQuestion] Virtualized AMD-V/RVI is not supported on this platform.",
+      "2026-12-03T03:39:22.201Z In(05) vmx MsgIsAnswered: Using builtin default '_No' as the answer for 'msg.cpuid.noVHVQuestion'",
+      "2026-12-03T03:39:22.201Z In(05) vmx MsgQuestion: msg.cpuid.noVHVQuestion reply=1",
+      "2026-12-03T03:39:22.201Z In(05) vmx Module 'CPUID' power on failed.",
+      "2026-12-03T03:39:22.201Z In(05) vmx VMX_PowerOn: ModuleTable_PowerOn = 0"
+    ],
+    "active_svga3d_boot": [
+      "2026-12-03T03:39:47.559Z In(05) vmx Monitor Mode: ULM",
+      "2026-12-03T03:39:48.062Z In(05) mks ISBRendererComm: Sandbox Renderer: DX11Renderer",
+      "2026-12-03T03:39:48.064Z Wa(03) mks mksSandboxLog: DX12Module:  AMD Radeon RX 7900 XTX",
+      "2026-12-03T03:39:48.064Z Wa(03) mks mksSandboxLog: DX12Module:  AMD Radeon RX 7900 XTX",
+      "2026-12-03T03:39:48.065Z In(05) mks MKS-RenderMain: Found Full Renderer: ISBRenderer (DX11Renderer)",
+      "2026-12-03T03:39:48.092Z In(05) vmx SVGAFeature renderer (after  clamping) svga.supports3D bool 1",
+      "2026-12-03T03:39:48.092Z In(05) vmx SVGAFeature renderer (after  clamping) svga.sm5 bool 1",
+      "2026-12-03T03:39:48.092Z In(05) vmx SVGAFeature renderer (after  clamping) svga.gl43 bool 1"
+    ]
+  },
+  "live_egl_svga3d_render_probe": {
+    "egl_platform": "EGL_PLATFORM_SURFACELESS_MESA",
+    "egl_version": "1.5",
+    "gl_vendor": "VMware, Inc.",
+    "gl_renderer": "SVGA3D; build: RELEASE;  LLVM;",
+    "gl_version": "OpenGL ES 3.1 Mesa 25.2.8-0ubuntu0.24.04.5",
+    "clear_500x_256x256_ms": 2.17,
+    "readback_rgba": [
+      64,
+      128,
+      191,
+      255
+    ],
+    "expected_rgba": [
+      64,
+      128,
+      191,
+      255
+    ],
+    "active_renderD128_fdinfo_has_drm_engine": false
+  },
+  "guest_probe": {
+    "environment": {
+      "os_pretty_name": "Ubuntu 24.04.5 LTS",
+      "kernel": "6.8.0-147-generic",
+      "machine": "x86_64",
+      "python_version": "3.12.3",
+      "hypervisor_vendor": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           45 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen 7 7700X 8-Core Processor\nCPU family:                              25\nModel:                                   97\nThread(s) per core:                      1\nCore(s) per socket:                      4\nSocket(s):                               1\nStepping:                                2\nBogoMIPS:                                8982.93\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext ibpb vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero arat avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid overflow_recov succor fsrm\nHypervisor vendor:                       VMware\nVirtualization type:                     full\nL1d cache:                               128 KiB (4 instances)\nL1i cache:                               128 KiB (4 instances)\nL2 cache:                                4 MiB (4 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: Clear CPU buffers attempted, no microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+    },
+    "nesting": {
+      "has_vmx_flag": false,
+      "has_svm_flag": false,
+      "dev_kvm_exists": false,
+      "kvm_ok": {
+        "rc": 1,
+        "stdout": "INFO: Your CPU does not support KVM extensions\nKVM acceleration can NOT be used",
+        "stderr": ""
+      },
+      "modprobe_kvm_amd": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "modprobe: ERROR: could not insert 'kvm_amd': Operation not supported"
+      }
+    },
+    "gpu_pci": {
+      "rc": 0,
+      "stdout": "00:0f.0 VGA compatible controller [0300]: VMware SVGA II Adapter [15ad:0405]\n\tSubsystem: VMware SVGA II Adapter [15ad:0405]\n\tKernel driver in use: vmwgfx\n\tKernel modules: vmwgfx",
+      "stderr": ""
+    },
+    "drm": {
+      "nodes": {
+        "card0": {
+          "mode": "0o660",
+          "r_ok": true,
+          "w_ok": true
+        },
+        "renderD128": {
+          "mode": "0o660",
+          "r_ok": true,
+          "w_ok": true
+        }
+      },
+      "renderD128_fdinfo": "pos:\t0\nflags:\t02100002\nmnt_id:\t27\nino:\t551",
+      "has_drm_fdinfo_engine_counters": false,
+      "dmesg_vmwgfx": {
+        "rc": 0,
+        "stdout": "[    4.816266] vmwgfx 0000:00:0f.0: vgaarb: deactivate vga console\n[    4.818576] vmwgfx 0000:00:0f.0: [drm] FIFO at 0x00000000fb800000 size is 8192 kiB\n[    4.818768] vmwgfx 0000:00:0f.0: [drm] VRAM at 0x00000000f0000000 size is 131072 kiB\n[    4.818806] vmwgfx 0000:00:0f.0: [drm] Running on SVGA version 2.\n[    4.818843] vmwgfx 0000:00:0f.0: [drm] Capabilities: rect copy, cursor, cursor bypass, cursor bypass 2, 8bit emulation, alpha cursor, 3D, extended fifo, multimon, pitchlock, irq mask, display topology, gmr, traces, gmr2, screen object 2, command buffers, command buffers 2, gbobject, dx, hp cmd queue, no bb restriction, cap2 register, \n[    4.818905] vmwgfx 0000:00:0f.0: [drm] Capabilities2: grow otable, intra surface copy, dx2, gb memsize 2, screendma reg, otable ptdepth2, non ms to ms stretchblt, cursor mob, mshint, cb max size 4mb, dx3, frame type, trace full fb, extra regs, lo staging, \n[    4.818909] vmwgfx 0000:00:0f.0: [drm] DMA map mode: Caching DMA mappings.\n[    4.819182] vmwgfx 0000:00:0f.0: [drm] Legacy memory limits: VRAM = 131072 kB, FIFO = 256 kB, surface = 0 kB\n[    4.819186] vmwgfx 0000:00:0f.0: [drm] MOB limits: max mob size = 1048576 kB, max mob pages = 1048576\n[    4.819188] vmwgfx 0000:00:0f.0: [drm] Max GMR ids is 64\n[    4.819190] vmwgfx 0000:00:0f.0: [drm] Max number of GMR pages is 65536\n[    4.819192] vmwgfx 0000:00:0f.0: [drm] Maximum display memory size is 262144 kiB\n[    4.825612] vmwgfx 0000:00:0f.0: [drm] Screen Target display unit initialized\n[    4.830452] vmwgfx 0000:00:0f.0: [drm] Fifo max 0x00040000 min 0x00001000 cap 0x0000077f\n[    4.830822] vmwgfx 0000:00:0f.0: [drm] Using command buffers with DMA pool.\n[    4.830829] vmwgfx 0000:00:0f.0: [drm] Available shader model: SM_5_1X.\n[    4.833368] [drm] Initialized vmwgfx 2.20.0 20211206 for 0000:00:0f.0 on minor 0\n[    4.846966] fbcon: vmwgfxdrmfb (fb0) is primary device\n[    4.861775] vmwgfx 0000:00:0f.0: [drm] fb0: vmwgfxdrmfb frame buffer device",
+        "stderr": ""
+      }
+    },
+    "eglinfo_surfaceless": {
+      "rc": 0,
+      "stdout": "Surfaceless platform:\nEGL API version: 1.5\nEGL vendor string: Mesa Project\nEGL version string: 1.5\nEGL client APIs: OpenGL OpenGL_ES \nOpenGL core profile vendor: VMware, Inc.\nOpenGL core profile renderer: SVGA3D; build: RELEASE;  LLVM;\nOpenGL core profile version: 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5\nOpenGL core profile shading language version: 4.30\nOpenGL compatibility profile vendor: VMware, Inc.\nOpenGL compatibility profile renderer: SVGA3D; build: RELEASE;  LLVM;\nOpenGL compatibility profile version: 4.3 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5\nOpenGL compatibility profile shading language version: 4.30\nOpenGL ES profile vendor: VMware, Inc.\nOpenGL ES profile renderer: SVGA3D; build: RELEASE;  LLVM;\nOpenGL ES profile version: OpenGL ES 3.1 Mesa 25.2.8-0ubuntu0.24.04.5\nOpenGL ES profile shading language version: OpenGL ES GLSL ES 3.10",
+      "stderr": ""
+    },
+    "glxinfo_xvfb": {
+      "rc": 0,
+      "stdout": "name of display: :100\ndisplay: :100  screen: 0\ndirect rendering: Yes\nExtended renderer info (GLX_MESA_query_renderer):\n    Vendor: Mesa (0xffffffff)\n    Device: llvmpipe (LLVM 20.1.2, 256 bits) (0xffffffff)\n    Version: 25.2.8\n    Accelerated: no\n    Video memory: 7940MB\n    Unified memory: yes\n    Preferred profile: core (0x1)\n    Max core profile version: 4.5\n    Max compat profile version: 4.5\n    Max GLES1 profile version: 1.1\n    Max GLES[23] profile version: 3.2\nMemory info (GL_ATI_meminfo):\n    VBO free memory - total: 0 MB, largest block: 0 MB\n    VBO free aux. memory - total: 7360 MB, largest block: 7360 MB\n    Texture free memory - total: 0 MB, largest block: 0 MB\n    Texture free aux. memory - total: 7360 MB, largest block: 7360 MB\n    Renderbuffer free memory - total: 0 MB, largest block: 0 MB\n    Renderbuffer free aux. memory - total: 7360 MB, largest block: 7360 MB\nMemory info (GL_NVX_gpu_memory_info):\n    Dedicated video memory: 0 MB\n    Total available memory: 7940 MB\n    Currently available dedicated video memory: 0 MB\nOpenGL vendor string: Mesa\nOpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits)\nOpenGL core profile version string: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5\nOpenGL core profile shading language version string: 4.50\nOpenGL core profile context flags: (none)\nOpenGL core profile profile mask: core profile\n\nOpenGL version string: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5\nOpenGL shading language version string: 4.50\nOpenGL context flags: (none)\nOpenGL profile mask: compatibility profile\n\nOpenGL ES profile version string: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5\nOpenGL ES profile shading language version string: OpenGL ES GLSL ES 3.20",
+      "stderr": ""
+    },
+    "vulkan": {
+      "icd_files": [
+        "asahi_icd.json",
+        "gfxstream_vk_icd.json",
+        "intel_hasvk_icd.json",
+        "intel_icd.json",
+        "lvp_icd.json",
+        "nouveau_icd.json",
+        "radeon_icd.json",
+        "virtio_icd.json"
+      ],
+      "vulkaninfo_summary": {
+        "rc": 0,
+        "stdout": "==========\nVULKANINFO\n==========\n\nVulkan Instance Version: 1.3.275\n\n\nInstance Extensions: count = 24\n-------------------------------\nVK_EXT_acquire_drm_display             : extension revision 1\nVK_EXT_acquire_xlib_display            : extension revision 1\nVK_EXT_debug_report                    : extension revision 10\nVK_EXT_debug_utils                     : extension revision 2\nVK_EXT_direct_mode_display             : extension revision 1\nVK_EXT_display_surface_counter         : extension revision 1\nVK_EXT_headless_surface                : extension revision 1\nVK_EXT_surface_maintenance1            : extension revision 1\nVK_EXT_swapchain_colorspace            : extension revision 5\nVK_KHR_device_group_creation           : extension revision 1\nVK_KHR_display                         : extension revision 23\nVK_KHR_external_fence_capabilities     : extension revision 1\nVK_KHR_external_memory_capabilities    : extension revision 1\nVK_KHR_external_semaphore_capabilities : extension revision 1\nVK_KHR_get_display_properties2         : extension revision 1\nVK_KHR_get_physical_device_properties2 : extension revision 2\nVK_KHR_get_surface_capabilities2       : extension revision 1\nVK_KHR_portability_enumeration         : extension revision 1\nVK_KHR_surface                         : extension revision 25\nVK_KHR_surface_protected_capabilities  : extension revision 1\nVK_KHR_wayland_surface                 : extension revision 6\nVK_KHR_xcb_surface                     : extension revision 6\nVK_KHR_xlib_surface                    : extension revision 6\nVK_LUNARG_direct_driver_loading        : extension revision 1\n\nInstance Layers: count = 3\n--------------------------\nVK_LAYER_INTEL_nullhw       INTEL NULL HW                1.1.73   version 1\nVK_LAYER_MESA_device_select Linux device selection layer 1.4.303  version 1\nVK_LAYER_MESA_overlay       Mesa Overlay layer           1.4.303  version 1\n\nDevices:\n========\nGPU0:\n\tapiVersion         = 1.4.318\n\tdriverVersion      = 25.2.8\n\tvendorID           = 0x10005\n\tdeviceID           = 0x0000\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_CPU\n\tdeviceName         = llvmpipe (LLVM 20.1.2, 256 bits)\n\tdriverID           = DRIVER_ID_MESA_LLVMPIPE\n\tdriverName         = llvmpipe\n\tdriverInfo         = Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)\n\tconformanceVersion = 1.3.1.1\n\tdeviceUUID         = 6d657361-3235-2e32-2e38-2d3075627500\n\tdriverUUID         = 6c6c766d-7069-7065-5555-494400000000",
+        "stderr": "'DISPLAY' environment variable not set... skipping surface info"
+      },
+      "vulkaninfo_device_type_strings": [
+        "PHYSICAL_DEVICE_TYPE_CPU",
+        "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU",
+        "PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU",
+        "PHYSICAL_DEVICE_TYPE_OTHER",
+        "PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU"
+      ],
+      "packages": {
+        "rc": 0,
+        "stdout": "libgl1-mesa-dri 25.2.8-0ubuntu0.24.04.5\nmesa-utils 9.0.0-2\nmesa-vulkan-drivers 25.2.8-0ubuntu0.24.04.5\nopen-vm-tools 2:13.0.10-0ubuntu0.24.04.2\nvulkan-tools 1.3.275.0+dfsg1-1",
+        "stderr": ""
+      }
+    },
+    "workstation_in_guest": {
+      "vmware_bin": null,
+      "vmrun_bin": null,
+      "dev_vmmon_exists": false
+    }
+  }
+}

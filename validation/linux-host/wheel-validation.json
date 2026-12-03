@@ -1,0 +1,355 @@
+{
+  "tests": {
+    "venv_create": {
+      "cmd": [
+        "python3",
+        "-m",
+        "venv",
+        "/tmp/winvm-test/venv"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "pip_install_wheel": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-deps",
+        "--no-index",
+        "/tmp/winvm-test/winvm_graphics-0.1.0-py3-none-any.whl"
+      ],
+      "rc": 0,
+      "stdout": "Processing /tmp/winvm-test/winvm_graphics-0.1.0-py3-none-any.whl\nInstalling collected packages: winvm-graphics\nSuccessfully installed winvm-graphics-0.1.0",
+      "stderr": ""
+    },
+    "cli_help": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "--help"
+      ],
+      "rc": 0,
+      "stdout": "usage: winvm-graphics [-h]\n                      {doctor,configure,restore,renderer,sample,export-probe,qemu}\n                      ...\n\nShared graphics for Windows virtual machines\n\npositional arguments:\n  {doctor,configure,restore,renderer,sample,export-probe,qemu}\n    doctor              check Linux Workstation host prerequisites\n    configure           preview or apply a Workstation VMX configure operation\n    restore             preview or apply a Workstation VMX restore operation\n    renderer            inspect the guest 3D capability in the VM's vmware.log\n    sample              measure Linux GPU engine activity for one running\n                        Workstation VM\n    export-probe        copy the bundled D3D11 verifier for use inside Windows\n    qemu                use a shared host GPU with Linux QEMU/KVM\n\noptions:\n  -h, --help            show this help message and exit",
+      "stderr": ""
+    },
+    "unittest_workstation": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/tmp/winvm-test/tests",
+        "-v"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "test_apply_repair_retry_restore_after_boot (test_workstation.WorkstationTests.test_apply_repair_retry_restore_after_boot) ... ok\ntest_drm_usage (test_workstation.WorkstationTests.test_drm_usage) ... ok\ntest_preview_keeps_original_bytes (test_workstation.WorkstationTests.test_preview_keeps_original_bytes) ... ok\ntest_radv_needs_rejection_and_presentation_on_same_device (test_workstation.WorkstationTests.test_radv_needs_rejection_and_presentation_on_same_device) ... ok\ntest_recover_interrupted_apply (test_workstation.WorkstationTests.test_recover_interrupted_apply) ... ok\ntest_reject_saved_locked_malformed_or_duplicate (test_workstation.WorkstationTests.test_reject_saved_locked_malformed_or_duplicate) ... ok\ntest_renderer_uses_effective_capability (test_workstation.WorkstationTests.test_renderer_uses_effective_capability) ... ok\ntest_vulkan_summary (test_workstation.WorkstationTests.test_vulkan_summary) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.019s\n\nOK"
+    },
+    "doctor_headless": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "doctor"
+      ],
+      "rc": 1,
+      "stdout": "{\n  \"host\": \"Linux\",\n  \"machine\": \"x86_64\",\n  \"checks\": {\n    \"linux_x86_64\": true,\n    \"graphical_session\": false,\n    \"workstation\": false,\n    \"vmmon_access\": false,\n    \"hardware_vulkan_device\": false\n  },\n  \"workstation_version\": null,\n  \"workstation_error\": \"[Errno 2] No such file or directory: 'vmware'\",\n  \"vmrun\": null,\n  \"render_node_access\": {\n    \"renderD128\": true\n  },\n  \"vulkan_devices\": [\n    {\n      \"apiVersion\": \"1.4.318\",\n      \"deviceType\": \"PHYSICAL_DEVICE_TYPE_CPU\",\n      \"deviceName\": \"llvmpipe (LLVM 20.1.2, 256 bits)\",\n      \"driverName\": \"llvmpipe\"\n    }\n  ],\n  \"vulkan_error\": null,\n  \"next_steps\": [\n    \"Run in a terminal in the local graphical desktop session.\",\n    \"Install VMware Workstation Pro and ensure vmware is on PATH.\",\n    \"Check the Workstation vmmon module for the running kernel and user access to /dev/vmmon.\",\n    \"Install the GPU vendor's 64-bit Vulkan driver and vulkan-tools. Check vulkaninfo --summary in the desktop session.\"\n  ]\n}",
+      "stderr": ""
+    },
+    "doctor_xvfb": {
+      "cmd": [
+        "xvfb-run",
+        "-a",
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "doctor"
+      ],
+      "rc": 1,
+      "stdout": "{\n  \"host\": \"Linux\",\n  \"machine\": \"x86_64\",\n  \"checks\": {\n    \"linux_x86_64\": true,\n    \"graphical_session\": true,\n    \"workstation\": false,\n    \"vmmon_access\": false,\n    \"hardware_vulkan_device\": false\n  },\n  \"workstation_version\": null,\n  \"workstation_error\": \"[Errno 2] No such file or directory: 'vmware'\",\n  \"vmrun\": null,\n  \"render_node_access\": {\n    \"renderD128\": true\n  },\n  \"vulkan_devices\": [],\n  \"vulkan_error\": \"XCB failed to connect to the X server due to error:1.\\nERROR at ./vulkaninfo/./vulkaninfo.h:737: AppCreateXcbSurface failed to establish connection\",\n  \"next_steps\": [\n    \"Install VMware Workstation Pro and ensure vmware is on PATH.\",\n    \"Check the Workstation vmmon module for the running kernel and user access to /dev/vmmon.\",\n    \"Install the GPU vendor's 64-bit Vulkan driver and vulkan-tools. Check vulkaninfo --summary in the desktop session.\"\n  ]\n}",
+      "stderr": ""
+    },
+    "doctor_ubuntu2404_vulkan_devicetype_bug_repro": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/python",
+        "-c",
+        "\nimport json\nfrom unittest.mock import patch\nfrom winvm_graphics import host\n\nubuntu_discrete_summary = '''==========\nVULKANINFO\n==========\nDevices:\n========\nGPU0:\n\tapiVersion         = 1.4.318\n\tdriverVersion      = 25.2.8\n\tvendorID           = 0x1002\n\tdeviceID           = 0x744c\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n\tdeviceName         = AMD Radeon RX 7900 XTX (RADV NAVI31)\n\tdriverID           = DRIVER_ID_MESA_RADV\n\tdriverName         = radv\nGPU1:\n\tapiVersion         = 1.4.318\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU\n\tdeviceName         = AMD Radeon Graphics (RADV RAPHAEL_MENDOCINO)\n\tdriverName         = radv\n'''\n\ndef fake_cmd(args):\n    if args[0] == \"vulkaninfo\":\n        return ubuntu_discrete_summary, None\n    return \"VMware Workstation 17.5.1 build-23298084\", None\n\nwith patch.object(host, \"command\", side_effect=fake_cmd):\n    d = host.doctor()\nprint(json.dumps({\n    \"parsed_devices\": d[\"vulkan_devices\"],\n    \"hardware_vulkan_device_check\": d[\"checks\"][\"hardware_vulkan_device\"],\n    \"next_steps\": d[\"next_steps\"],\n}, indent=2))\n"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"parsed_devices\": [\n    {\n      \"apiVersion\": \"1.4.318\",\n      \"deviceType\": \"PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\",\n      \"deviceName\": \"AMD Radeon RX 7900 XTX (RADV NAVI31)\",\n      \"driverName\": \"radv\"\n    },\n    {\n      \"apiVersion\": \"1.4.318\",\n      \"deviceType\": \"PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU\",\n      \"deviceName\": \"AMD Radeon Graphics (RADV RAPHAEL_MENDOCINO)\",\n      \"driverName\": \"radv\"\n    }\n  ],\n  \"hardware_vulkan_device_check\": false,\n  \"next_steps\": [\n    \"Run in a terminal in the local graphical desktop session.\",\n    \"Check the Workstation vmmon module for the running kernel and user access to /dev/vmmon.\",\n    \"Install the GPU vendor's 64-bit Vulkan driver and vulkan-tools. Check vulkaninfo --summary in the desktop session.\"\n  ]\n}",
+      "stderr": ""
+    },
+    "configure_preview": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"preview\",\n  \"changes\": {\n    \"mks.enable3d\": {\n      \"from\": \"FALSE\",\n      \"to\": \"TRUE\"\n    }\n  }\n}",
+      "stderr": ""
+    },
+    "configure_preview_unchanged": true,
+    "configure_apply": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx",
+        "--apply"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"apply\",\n  \"changes\": {\n    \"mks.enable3d\": {\n      \"from\": \"FALSE\",\n      \"to\": \"TRUE\"\n    }\n  }\n}",
+      "stderr": ""
+    },
+    "configure_apply_checks": {
+      "contains_enable3d_true": true,
+      "preserved_cp1252_bytes": true,
+      "preserved_mode_0640": true,
+      "journal_exists": true,
+      "lock_file_present": true
+    },
+    "configure_idempotent_reapply": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx",
+        "--apply"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"apply\",\n  \"changes\": {}\n}",
+      "stderr": ""
+    },
+    "configure_radv_negative": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx",
+        "--radv-log",
+        "/tmp/winvm-test/logs/bad-radv.log"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: Log lacks a presentation-capable RADV device refused by the Workstation Vulkan allowlist."
+    },
+    "configure_radv_preview": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx",
+        "--radv-log",
+        "/tmp/winvm-test/logs/good-radv.log"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"preview\",\n  \"changes\": {\n    \"mks.vk.allowUnsupportedDevices\": {\n      \"from\": null,\n      \"to\": \"TRUE\"\n    }\n  }\n}",
+      "stderr": ""
+    },
+    "configure_radv_apply": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx",
+        "--radv-log",
+        "/tmp/winvm-test/logs/good-radv.log",
+        "--apply"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"apply\",\n  \"changes\": {\n    \"mks.vk.allowUnsupportedDevices\": {\n      \"from\": null,\n      \"to\": \"TRUE\"\n    }\n  }\n}",
+      "stderr": ""
+    },
+    "configure_radv_has_allow_key": true,
+    "restore_preview": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "restore",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"preview\",\n  \"changes\": {\n    \"mks.enable3d\": {\n      \"from\": \"TRUE\",\n      \"to\": \"FALSE\"\n    },\n    \"mks.vk.allowUnsupportedDevices\": {\n      \"from\": \"TRUE\",\n      \"to\": null\n    }\n  }\n}",
+      "stderr": ""
+    },
+    "restore_apply": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "restore",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx",
+        "--apply"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"apply\",\n  \"changes\": {\n    \"mks.enable3d\": {\n      \"from\": \"TRUE\",\n      \"to\": \"FALSE\"\n    },\n    \"mks.vk.allowUnsupportedDevices\": {\n      \"from\": \"TRUE\",\n      \"to\": null\n    }\n  }\n}",
+      "stderr": ""
+    },
+    "restore_checks": {
+      "exact_bytes_restored_with_post_boot": true,
+      "preserved_mode_0640": true,
+      "journal_removed": true,
+      "lock_file_remains_after_restore": true
+    },
+    "configure_reject_linux_vmx": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-neg/Ubuntu.vmx"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: Expected a readable VMware Windows VMX with config.version 8."
+    },
+    "configure_reject_symlink": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-neg/SymWin.vmx"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: Specify a regular .vmx file."
+    },
+    "configure_reject_hardlink_apply": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-hard/WinHard.vmx",
+        "--apply"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: Run as the owner of a VMX file with a single hard link."
+    },
+    "configure_reject_locked": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "configure",
+        "/tmp/winvm-test/vm-lck/WinLocked.vmx"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: The VM is locked. Shut down Windows and close its Workstation tab."
+    },
+    "renderer_real_active_log": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "renderer",
+        "/tmp/winvm-test/logs/vmware-active-sanitized.log"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"status\": \"3d-advertised\",\n  \"guest_3d_capability\": true,\n  \"renderer\": \"ISBRenderer (DX11Renderer)\"\n}",
+      "stderr": ""
+    },
+    "renderer_real_vhv_failed_log": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "renderer",
+        "/tmp/winvm-test/logs/vmware-vhv-failed-sanitized.log"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"status\": \"3d-advertised\",\n  \"guest_3d_capability\": true,\n  \"renderer\": \"ISBRenderer (DX11Renderer)\"\n}",
+      "stderr": ""
+    },
+    "renderer_disabled_log": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "renderer",
+        "/tmp/winvm-test/logs/disabled.log"
+      ],
+      "rc": 1,
+      "stdout": "{\n  \"status\": \"disabled\",\n  \"guest_3d_capability\": false,\n  \"renderer\": \"ISBRenderer (VKRenderer)\"\n}",
+      "stderr": ""
+    },
+    "sample_no_running_vm": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "sample",
+        "/tmp/winvm-test/vm-config-test/Win11Lab.vmx",
+        "--seconds",
+        "1"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: Could not identify one running vmware-vmx for this VMX under the current user."
+    },
+    "export_probe": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "export-probe",
+        "/tmp/winvm-test/d3d11-probe.exe"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"written\": \"/tmp/winvm-test/d3d11-probe.exe\"\n}",
+      "stderr": ""
+    },
+    "export_probe_checks": {
+      "size_bytes": 32768,
+      "sha256": "8e4e1fad2e4454dae47271e15f5817dcf9f4c5a51a6564b1e5e31636d10356f4",
+      "mz_header": true
+    },
+    "export_probe_refuse_overwrite": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "export-probe",
+        "/tmp/winvm-test/d3d11-probe.exe"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: [Errno 17] File exists: '/tmp/winvm-test/d3d11-probe.exe'"
+    },
+    "qemu_plan": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "qemu",
+        "plan",
+        "--disk",
+        "/var/lib/libvirt/images/win11.qcow2",
+        "--disk-format",
+        "qcow2",
+        "--display",
+        "egl-headless",
+        "--render-node",
+        "/dev/dri/renderD128"
+      ],
+      "rc": 0,
+      "stdout": "{\n  \"mode\": \"plan\",\n  \"backend\": \"system\",\n  \"display\": \"egl-headless\",\n  \"persistent\": false,\n  \"argv\": [\n    \"qemu-system-x86_64\",\n    \"-no-user-config\",\n    \"-nodefaults\",\n    \"-accel\",\n    \"kvm\",\n    \"-machine\",\n    \"q35,memory-backend=pc.ram\",\n    \"-cpu\",\n    \"host\",\n    \"-m\",\n    \"8G\",\n    \"-smp\",\n    \"4,sockets=1,cores=4,threads=1\",\n    \"-object\",\n    \"memory-backend-memfd,id=pc.ram,size=8G,share=on\",\n    \"-vga\",\n    \"none\",\n    \"-device\",\n    \"virtio-vga-gl,id=yttrium,blob=on,venus=on,hostmem=4G\",\n    \"-display\",\n    \"egl-headless,rendernode=/dev/dri/renderD128\",\n    \"-monitor\",\n    \"none\",\n    \"-serial\",\n    \"none\",\n    \"-parallel\",\n    \"none\",\n    \"-drive\",\n    \"if=none,id=bootdisk,format=qcow2,file=/var/lib/libvirt/images/win11.qcow2,snapshot=on\",\n    \"-device\",\n    \"ide-hd,bus=ide.0,drive=bootdisk,bootindex=1\",\n    \"-device\",\n    \"qemu-xhci,id=xhci\",\n    \"-device\",\n    \"usb-tablet,bus=xhci.0\",\n    \"-rtc\",\n    \"base=localtime\",\n    \"-nic\",\n    \"none\"\n  ]\n}",
+      "stderr": ""
+    },
+    "qemu_preflight": {
+      "cmd": [
+        "/tmp/winvm-test/venv/bin/winvm-graphics",
+        "qemu",
+        "preflight",
+        "--display",
+        "egl-headless",
+        "--render-node",
+        "/dev/dri/renderD128"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "winvm-graphics: Executable not found or not runnable: qemu-system-x86_64"
+    }
+  },
+  "defects_found": [
+    {
+      "severity": "high",
+      "component": "winvm_graphics/host.py:doctor",
+      "summary": "hardware_vulkan_device returns False on Ubuntu 24.04 vulkan-tools 1.3.275 for real DISCRETE_GPU / INTEGRATED_GPU devices",
+      "detail": "Ubuntu 24.04 vulkan-tools (1.3.275.0+dfsg1-1) prints deviceType as PHYSICAL_DEVICE_TYPE_DISCRETE_GPU / PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU (without VK_ prefix), as verified by both live vulkaninfo --summary (PHYSICAL_DEVICE_TYPE_CPU) and binary strings. host.py gpu_types only checks {'INTEGRATED_GPU', 'DISCRETE_GPU', 'VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU', 'VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU'}."
+    }
+  ],
+  "wheel": {
+    "filename": "winvm_graphics-0.1.0-py3-none-any.whl",
+    "size_bytes": 32019,
+    "sha256": "6622fa68cd796f90a9a4da01fdacdfab8bb931df6954ff732951c73ed16c9242",
+    "members": [
+      "winvm_graphics-0.1.0.dist-info/METADATA",
+      "winvm_graphics-0.1.0.dist-info/RECORD",
+      "winvm_graphics-0.1.0.dist-info/WHEEL",
+      "winvm_graphics-0.1.0.dist-info/entry_points.txt",
+      "winvm_graphics-0.1.0.dist-info/licenses/LICENSE",
+      "winvm_graphics-0.1.0.dist-info/top_level.txt",
+      "winvm_graphics/__init__.py",
+      "winvm_graphics/activity.py",
+      "winvm_graphics/cli.py",
+      "winvm_graphics/data/d3d11-probe.exe",
+      "winvm_graphics/host.py",
+      "winvm_graphics/qemu.py",
+      "winvm_graphics/vmx.py"
+    ]
+  }
+}

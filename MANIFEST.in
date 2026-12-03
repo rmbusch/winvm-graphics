@@ -1,0 +1,7 @@
+include guest/*.cs guest/*.hlsl guest/*.ps1 guest/*.md
+recursive-include guest/evidence *.json
+recursive-include docs *.md
+recursive-include tests *.py
+recursive-include packaging *.py *.md *.sh
+include packaging/changelog packaging/postinst packaging/prerm
+recursive-include validation *.md *.json

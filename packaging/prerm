@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+
+if [ -x /usr/bin/py3clean ]; then
+    /usr/bin/py3clean -p winvm-graphics
+fi

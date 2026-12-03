@@ -28,6 +28,7 @@ Stock `qemus/qemu-vmvga` + DXVK on AMD Mesa RADV hits three gates when paired wi
 | `0021-dx-clear-view-region.patch` | Implement `SVGA_3D_CMD_DX_CLEAR_RENDERTARGET_VIEW_REGION` and `SVGA_3D_CMD_DX_CLEAR_DEPTHSTENCIL_VIEW_REGION` (D3D11.1 `ClearView` rects used by DWM/Chromium/Edge). |
 | `0021b-fix-pred-copy-empty-box.patch` | Handle empty / degenerate source boxes in `PredCopyRegion` without emitting a `CB COMMAND_ERROR`. |
 | `0022-emulate-radv-formats.patch` | Truthfully emulate the 6 RADV-absent texture formats (`R8G8_B8G8_UNORM`, `G8R8_G8B8_UNORM`, `R32G32B32_{FLOAT,UINT,SINT,TYPELESS}`) on CPU/GPU staging and SRV paths (keeping `R32G32B32_FLOAT` vertex buffers native), eliminating any need for `VMVGA_DEVCAP_OVERRIDE`. Verified 41/41 against Microsoft WARP. |
+| `0023-presentblt-preserve-alpha.patch` | Preserve source alpha (`sample r0.xyzw`, `mov o0.w, r0.w`) in the D3D11 `PRESENTBLT` pixel shaders for alpha-capable source formats while keeping opaque-alpha (`o0.w = 1.0f`) shaders exclusively for alpha-less formats (`X8R8G8B8`, `X1R5G5B5`, `B8G8R8X8_*`). Fixes transparent DWM / Direct2D `ID2D1HwndRenderTarget` overlays (such as PowerToys FancyZones) rendering solid black instead of transparent. |
 
 ## Build
 

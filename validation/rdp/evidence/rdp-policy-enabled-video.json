@@ -1,0 +1,18 @@
+[
+    {
+        "Name":  "VMware SVGA 3D",
+        "PNPDeviceID":  "PCI\\VEN_15AD\u0026DEV_0405\u0026SUBSYS_040515AD\u0026REV_00\\3\u002661AAA01\u00260\u002678",
+        "DriverVersion":  "9.17.6.5",
+        "Status":  "OK",
+        "CurrentHorizontalResolution":  1024,
+        "CurrentVerticalResolution":  768
+    },
+    {
+        "Name":  "Microsoft Remote Display Adapter",
+        "PNPDeviceID":  "SWD\\REMOTEDISPLAYENUM\\RDPIDD_INDIRECTDISPLAY\u0026SESSIONID_0004",
+        "DriverVersion":  "10.0.26100.1150",
+        "Status":  "OK",
+        "CurrentHorizontalResolution":  1280,
+        "CurrentVerticalResolution":  800
+    }
+]

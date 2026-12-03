@@ -35,6 +35,8 @@ A local viewer can avoid RDP encoding and decoding. Host-visible Venus memory al
 
 ## Check an existing RDP session
 
+A FreeRDP 3 client authenticated to a Windows 11 VMware guest in a separate lab. A D3D11 application inside that session selected VMware SVGA and passed its pixel checks. Windows submitted frames at about 32 per second. The virtual driver did not provide usable refresh counters and the client display was headless. The Linux KVM test verified Yttrium rendering at the guest console. Combining Yttrium with Omarchy's Dockur and FreeRDP path still requires a test on that stack. [FreeRDP guest evidence](../validation/rdp/README.md) · [Linux KVM evidence](../validation/kvm-linux/README.md)
+
 Run these commands in the open Windows RDP session with the [built guest probe](../guest/README.md) on hand. The optional Vulkan check uses an already installed `vulkaninfo`. These checks leave guest settings and drivers intact.
 
 ```powershell

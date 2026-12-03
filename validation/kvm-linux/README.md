@@ -59,49 +59,88 @@ Total render-node attachment across all five attempts was about 374 s.
 
 ## Reproduce
 
-All scripts are in [`repro/`](repro/). Run them from a workstation with batch SSH to the Linux host. The host user must be in the `lxd` group.
+Run these commands on a dedicated x86-64 Linux KVM lab host as a user in the LXD group. Use the local LXD remote and the default project. The container must be new and dedicated to these scripts. Run the phases sequentially. The Windows guest has no NIC. The host needs GNU coreutils, util-linux, tar and unzip. Use a host filesystem and a container `/lab` filesystem with hard-link support.
+
+Place the source checkout on the host and open a shell at its root. Put the official Windows 11 24H2 English x64 ISO, the pinned Yttrium ZIP, the amd64 Debian package and its matching release `SHA256SUMS` in `$HOME/wvg-venus-inputs`. The recorded environment identifies the earlier package build used for the published measurements. [Yttrium release](https://github.com/arehnman/yttrium-virtio-gpu/releases/tag/yttrium-experimental-2026-11-02) · [Recorded environment](evidence/environment.json)
 
 ```sh
-# 1. Container (host, unprivileged user)
-lxc init ubuntu:26.04 wvg-venus-lab -c limits.cpu=4 -c limits.memory=8GiB \
-    -c security.privileged=false -c security.nesting=false -c boot.autostart=false
-lxc config device add wvg-venus-lab kvm unix-char source=/dev/kvm path=/dev/kvm mode=0660 gid=0
-lxc start wvg-venus-lab
+set -eu
+lab_lxc() { lxc --project default "$@"; }
+ct=local:wvg-venus-lab
+repro="$PWD/validation/kvm-linux/repro"
+inputs="$HOME/wvg-venus-inputs"
+iso="$inputs/Win11_24H2_English_x64.iso"
+driver="$inputs/yttrium-viogpu3d-experimental-2026-11-02.zip"
+deb="$inputs/winvm-graphics_0.1.0_amd64.deb"
 
-# 2. Stack inside the container
-lxc exec wvg-venus-lab -- sh -c 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+printf '%s  %s\n' \
+    b56b911bf18a2ceaeb3904d87e7c770bdf92d3099599d61ac2497b91bf190b11 "$iso" \
+    d740f749215de5eb15f055b0f2238c4800b2385960dda450521b9577b35ddc87 "$driver" |
+    sha256sum -c -
+(cd "$inputs" && grep -E '  winvm-graphics_0\.1\.0_amd64\.deb$' SHA256SUMS | sha256sum -c -)
+
+lab_lxc init ubuntu:26.04 "$ct" -c user.wvg-venus-lab=true \
+    -c limits.cpu=4 -c limits.memory=8GiB -c security.privileged=false \
+    -c security.nesting=false -c boot.autostart=false
+lab_lxc config device add "$ct" kvm unix-char source=/dev/kvm path=/dev/kvm mode=0660 gid=0
+lab_lxc start "$ct"
+if ! lab_lxc exec "$ct" -- test -c /dev/fuse; then
+    lab_lxc config device add "$ct" fuse unix-char source=/dev/fuse path=/dev/fuse mode=0660 gid=0
+fi
+
+lab_lxc exec "$ct" -- apt-get update
+lab_lxc exec "$ct" -- env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     qemu-system-x86 qemu-system-modules-opengl qemu-utils ovmf virgl-server libvirglrenderer1 \
     mesa-vulkan-drivers vulkan-tools libegl1 libegl-mesa0 libgbm1 libopengl0 libgl1 \
-    xorriso 7zip python3 ca-certificates'
-lxc exec wvg-venus-lab -- dpkg -i /lab/winvm-graphics_0.1.0_amd64.deb
+    xorriso 7zip python3 ca-certificates
+lab_lxc exec "$ct" -- sh -ec 'command -v qemu-storage-daemon; command -v 7z; test -c /dev/fuse'
 
-# 3. Inputs under /lab in the container:
-#    /lab/iso/win11.iso                          official Win11 24H2 x64 ISO (sha256 above)
-#    /lab/src/{lab.py,cli_trial.sh,payload/,phases/}  from repro/
-#    /lab/src/driver/VirtIOTestCert.cer and /lab/src/driver/Win11/amd64/  from the release zip
-#    /lab/src/probe/  from `winvm-graphics export-probe` (+ `--presentation`)
-
-# 4. No-GPU phases inside the container
-python3 /lab/src/lab.py install
-python3 /lab/src/lab.py phase stage --script stage.ps1
-python3 /lab/src/lab.py extract /lab/vm/base.qcow2 /lab/out/stage
-
-# 5. Bounded GPU trials from the host (host_gpu_sample.sh and trial_host.sh in ~/.cache/wvg-venus/)
-~/.cache/wvg-venus/trial_host.sh trial-a3 lab 900
-HOSTMEM=1 ~/.cache/wvg-venus/trial_host.sh trial-b2 cli 900
-lxc start wvg-venus-lab
-lxc exec wvg-venus-lab -- python3 /lab/src/lab.py extract /lab/vm/trial-b2.qcow2 /lab/out/trial-b2
-lxc stop wvg-venus-lab
+work=$(mktemp -d)
+unzip -q "$driver" 'Install_Debug/VirtIOTestCert.cer' 'Install_Debug/Win11/amd64/*' -d "$work"
+tar -C "$repro" -cf "$work/repro.tar" lab.py cli_trial.sh payload phases
+tar --exclude='*.pdb' -C "$work/Install_Debug" -cf "$work/driver.tar" VirtIOTestCert.cer Win11/amd64
+lab_lxc exec "$ct" -- install -d -m 0700 /lab/iso /lab/src/driver /lab/src/probe
+lab_lxc file push "$iso" "$ct/lab/iso/win11.iso"
+lab_lxc file push "$deb" "$ct/lab/winvm-graphics_0.1.0_amd64.deb"
+lab_lxc file push "$work/repro.tar" "$ct/lab/repro.tar"
+lab_lxc file push "$work/driver.tar" "$ct/lab/driver.tar"
+lab_lxc exec "$ct" -- tar -xf /lab/repro.tar -C /lab/src
+lab_lxc exec "$ct" -- tar -xf /lab/driver.tar -C /lab/src/driver
+lab_lxc exec "$ct" -- chmod 0700 /lab/src/cli_trial.sh
+lab_lxc exec "$ct" -- dpkg -i /lab/winvm-graphics_0.1.0_amd64.deb
+lab_lxc exec "$ct" -- winvm-graphics export-probe /lab/src/probe/d3d11-probe.exe
+lab_lxc exec "$ct" -- winvm-graphics export-probe --presentation /lab/src/probe/d3d11-present.exe
 ```
 
-The packaged launch used in B2 is recorded in [`evidence/trial-b2-packaged-cli/host/winvm-graphics-qemu-plan.json`](evidence/trial-b2-packaged-cli/host/winvm-graphics-qemu-plan.json). The equivalent command is:
+The phase builder expects the driver INF at `/lab/src/driver/Win11/amd64/viogpu3d.inf` with its companion files, and the guest first-logon script uses the public `/lab/src/driver/VirtIOTestCert.cer`. Stage the full amd64 driver directory so PnP can resolve every file referenced by the INF.
+
+Install and stage on standard VGA. Each extraction reads the powered-off guest disk through a read-only FUSE export and creates a new output directory. The guest writes `done.flag` after its checks pass and records script failures in `failed.flag` or the guest logs. Check the install and staging markers before running either GPU trial.
 
 ```sh
-winvm-graphics qemu launch --backend system --display egl-headless --render-node /dev/dri/renderD128 \
-    --disk /lab/vm/trial-b2.qcow2 --disk-format qcow2 \
-    --uefi-code /usr/share/OVMF/OVMF_CODE_4M.fd --uefi-vars /lab/vm/trial-b2_VARS.fd \
-    --cdrom /lab/run/payload-trial-b2.iso --persist --memory-gib 6 --cpus 4 --hostmem-gib 1
+lab_lxc exec "$ct" -- python3 /lab/src/lab.py install
+lab_lxc exec "$ct" -- python3 /lab/src/lab.py extract /lab/vm/base.qcow2 /lab/out/install
+lab_lxc exec "$ct" -- test -f /lab/out/install/wvg/out/install/done.flag
+
+lab_lxc exec "$ct" -- python3 /lab/src/lab.py phase stage --script stage.ps1
+lab_lxc exec "$ct" -- python3 /lab/src/lab.py extract /lab/vm/base.qcow2 /lab/out/stage
+lab_lxc exec "$ct" -- test -f /lab/out/stage/wvg/out/stage/done.flag
 ```
+
+Call the host wrapper for GPU runs. Set `RENDER_NODE` to the AMD render node on the dedicated host. The same node is exposed to QEMU, mapped to its PCI address for engine samples, and monitored about once per second throughout attachment, Vulkan startup and the trial. The wrapper requires ten seconds at or below 15% busy and at least 128 MiB free before attachment. It aborts on missing VRAM readings, less than 32 MiB free, a sample attributed to another PCI device, or a host deadline. It also requires an attributable engine sample to report success. These checks can miss changes between readings. An abort exits 3, and a launcher timeout exits 124. On failure after attachment begins, the wrapper attempts to stop the dedicated container and remove its render device.
+
+```sh
+RENDER_NODE=/dev/dri/renderD128 sh "$repro/trial_host.sh" trial-a3 lab 900
+RENDER_NODE=/dev/dri/renderD128 HOSTMEM=1 sh "$repro/trial_host.sh" trial-b2 cli 900
+
+for name in trial-a3 trial-b2; do
+    lab_lxc exec "$ct" -- python3 /lab/src/lab.py extract "/lab/vm/$name.qcow2" "/lab/out/$name"
+    lab_lxc exec "$ct" -- test -f "/lab/out/$name/wvg/out/$name/done.flag"
+    lab_lxc exec "$ct" -- sh -ec 'test "$(tr -d "\r" < "$1")" = 0' sh "/lab/out/$name/wvg/out/$name/vm-vendor-1af4.exit"
+done
+lab_lxc stop "$ct"
+```
+
+Each GPU trial uses a new overlay and UEFI vars copy. The host wrapper writes to `$HOME/.cache/wvg-venus/<name>/`, and container logs, payload ISOs and the packaged CLI plan are under `/lab/run/<name>/`. Use a fresh trial name after a failure. If the wrapper stopped the container, restart it with `lab_lxc start "$ct"` before offline extraction or another trial. A clean QEMU exit reports transport success. Confirm guest acceptance from the extracted `done.flag` and the verifier exit code of 0. [Recorded B2 launch plan](evidence/trial-b2-packaged-cli/host/winvm-graphics-qemu-plan.json)
 
 ## Evidence layout
 

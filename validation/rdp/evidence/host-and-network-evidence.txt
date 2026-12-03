@@ -1,0 +1,77 @@
+# Host and network evidence for the RDP trial (timestamps kept; host PIDs and paths removed)
+
+## vmware.log (this power-on; the in-guest reboot before the console run is the same power-on)
+2026-12-03T04:17:05.206Z In(05) vmx Log for VMware Workstation version=17.5.1 build=build-23298084 option=Release
+2026-12-03T04:17:05.486Z In(05) vmx DICT         ethernet0.present = "TRUE"
+2026-12-03T04:17:05.486Z In(05) vmx DICT  ethernet0.connectionType = "hostonly"
+2026-12-03T04:17:05.486Z In(05) vmx DICT      ethernet0.virtualDev = "e1000e"
+2026-12-03T04:17:05.486Z In(05) vmx DICT     ethernet0.addressType = "generated"
+2026-12-03T04:17:05.486Z In(05) vmx DICT  ethernet0.startConnected = "TRUE"
+2026-12-03T04:17:05.486Z In(05) vmx DICT              mks.enable3d = "TRUE"
+2026-12-03T04:17:05.489Z In(05) vmx Monitor Mode: ULM
+2026-12-03T04:17:05.752Z In(05) mks ISBRendererComm: Sandbox Renderer: DX11Renderer
+2026-12-03T04:17:05.754Z In(05) mks MKS-RenderMain: Found Full Renderer: ISBRenderer (DX11Renderer)
+2026-12-03T04:17:05.790Z In(05) vmx SVGAFeature renderer (before clamping) svga.supports3D bool 1
+2026-12-03T04:17:05.791Z In(05) vmx SVGAFeature renderer (after  clamping) svga.supports3D bool 1
+2026-12-03T04:17:05.791Z In(05) vmx SVGAFeature    host svga.supports3D bool 1
+2026-12-03T04:17:05.791Z In(05) vmx SVGAFeature evcHost svga.supports3D bool 1
+2026-12-03T04:17:18.527Z In(05) vcpu-3 Guest: vm3d: WDDM SVGA FL11_0 (SM5) support is on.
+2026-12-03T04:17:18.528Z In(05) vcpu-3 SVGA: Guest reported SVGA WDDM driver version: 9.17.06.0005 Build Number: 22378203
+2026-12-03T04:37:24.076Z In(05) vcpu-3 Guest: vm3d: WDDM SVGA FL11_0 (SM5) support is on.
+2026-12-03T04:37:24.077Z In(05) vcpu-3 SVGA: Guest reported SVGA WDDM driver version: 9.17.06.0005 Build Number: 22378203
+
+## mksSandbox.log (this power-on)
+2026-12-03T04:17:05.649Z Wa(03) mks  DX12Module:  AMD Radeon RX 7900 XTX
+2026-12-03T04:17:05.649Z Wa(03) mks  DX12Module:    VendorId = 4098, DeviceId = 29772, SubSysId = -462348894, Revision = 200, AdapterLuid = 059930, Flags = 2c
+2026-12-03T04:17:05.671Z Wa(03) mks  DX12Module:  AMD Radeon RX 7900 XTX
+2026-12-03T04:17:05.671Z Wa(03) mks  DX12Module:    VendorId = 4098, DeviceId = 29772, SubSysId = -462348894, Revision = 200, AdapterLuid = 0621485, Flags = 2c
+2026-12-03T04:17:05.692Z Wa(03) mks  DX12Module:    VendorId = 5140, DeviceId = 140, SubSysId = 0, Revision = 0, AdapterLuid = 075218, Flags = 2e
+2026-12-03T04:17:05.697Z In(05) mks  MKS-RenderMain: Starting DX11Renderer
+2026-12-03T04:17:05.698Z In(05) mks  DX11Renderer: Enumerating adapter 0
+2026-12-03T04:17:05.698Z In(05) mks  DX11Renderer: `AMD Radeon RX 7900 XTX` vendor=0x1002 device=0x744c revision=200
+2026-12-03T04:17:05.746Z In(05) mks  DX11Renderer: Using device unknown; adapter `AMD Radeon RX 7900 XTX`
+2026-12-03T04:17:05.746Z In(05) mks  DX11Renderer: Enumerating adapter 1
+2026-12-03T04:17:05.746Z In(05) mks  DX11Renderer: `AMD Radeon RX 7900 XTX` vendor=0x1002 device=0x744c revision=200
+2026-12-03T04:17:05.746Z In(05) mks  DX11Renderer: Enumerating adapter 2
+2026-12-03T04:17:05.746Z In(05) mks  DX11Renderer: `Microsoft Basic Render Driver` vendor=0x1414 device=0x008c revision=0
+
+## Host GPU engine counters for this VM's mksSandbox process (\GPU Engine(pid_<mksSandbox>_*)\Running Time, deltas)
+idle window 11 s, RDP session connected, guest idle:
+  luid_0x00000000_0x0000ea1a eng_0 3d   busy 0.0003 s
+in-RDP window 43 s, d3d11-probe --samples 30 --warmup 20 then d3d11-present --frames 600, both in rdp-tcp#0 (session 1):
+  luid_0x00000000_0x0000ea1a eng_0 3d   busy 0.1957 s
+  luid_0x00000000_0x0000ea1a eng_1 copy busy 0.0018 s
+(no other engine instance of the process showed a nonzero delta; 0xEA1A = 59930 = AdapterLuid of the AMD Radeon RX 7900 XTX above)
+
+## Guest RDP configuration (lab-only, applied after a VM snapshot; reverted at the end)
+== before
+fDenyTSConnections=1 UserAuthentication=1 SecurityLayer=2
+DisplayName                         Enabled Profile
+-----------                         ------- -------
+Remote Desktop - Shadow (TCP-In)      False     Any
+Remote Desktop - User Mode (TCP-In)   False     Any
+Remote Desktop - User Mode (UDP-In)   False     Any
+== after
+fDenyTSConnections=0 UserAuthentication=1 SecurityLayer=2
+DisplayName                         Enabled
+-----------                         -------
+Remote Desktop - Shadow (TCP-In)      False
+Remote Desktop - User Mode (TCP-In)   False
+Remote Desktop - User Mode (UDP-In)   False
+InterfaceAlias NetworkCategory
+-------------- ---------------
+Ethernet0               Public
+LocalAddress LocalPort
+------------ ---------
+::                3389
+0.0.0.0           3389
+TermService=Running
+policy bEnumerateHWBeforeSW=
+winvm-lab RDP TCP from test client only Enabled=True Action=Allow Remote=192.168.168.61 Port=3389
+winvm-lab RDP UDP from test client only Enabled=True Action=Allow Remote=192.168.168.61 Port=3389
+Note: the built-in 'Remote Desktop' firewall rule group stayed disabled. The guest's only NIC was a VMware host-only (VMnet1) adapter with a DHCP address on that private segment.
+
+## Reachability checks during the trial
+host (VMnet1 address) -> guest TCP 3389: not reachable (filtered by the guest firewall)
+Ubuntu test client (host-only static address = firewall RemoteAddress) -> guest TCP 3389: open
+after cleanup (VM reverted, powered off) host -> guest TCP 3389: not reachable

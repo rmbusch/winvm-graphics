@@ -1,0 +1,8 @@
+{
+    "Name":  "VMware SVGA 3D",
+    "PNPDeviceID":  "PCI\\VEN_15AD\u0026DEV_0405\u0026SUBSYS_040515AD\u0026REV_00\\3\u002661AAA01\u00260\u002678",
+    "DriverVersion":  "9.17.6.5",
+    "Status":  "OK",
+    "CurrentHorizontalResolution":  1024,
+    "CurrentVerticalResolution":  768
+}

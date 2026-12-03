@@ -1,0 +1,15 @@
+{
+    "tag":  "rdp-policy-enabled",
+    "time_utc":  "2026-12-03T04:34:41.1745664Z",
+    "user":  "lab-user",
+    "env_SESSIONNAME":  "",
+    "process_session_id":  4,
+    "active_console_session_id":  3,
+    "sm_remotesession":  1,
+    "qwinsta":  " SESSIONNAME               USERNAME                 ID  STATE   TYPE        DEVICE \r\n services                                            0  Disc                        \r\n console                                             3  Conn                        \r\n\u003erdp-tcp#0                 lab-user                  4  Active                      \r\n rdp-tcp                                         65536  Listen                      \r\n",
+    "policy_bEnumerateHWBeforeSW":  1,
+    "policy_AVC444ModePreferred":  null,
+    "policy_AVCHardwareEncodePreferred":  null,
+    "nla_UserAuthentication":  1,
+    "screen":  "{X=0,Y=0,Width=1280,Height=800}"
+}

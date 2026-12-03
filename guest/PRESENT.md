@@ -28,7 +28,7 @@ mcs -warnaserror+ -optimize+ -unsafe+ -platform:x64 -target:exe \
 | `--warmup` | 30 | 0–120 successful presents |
 | `--frames` | 300 | 2–600 successful measured presents |
 
-The client area must fit the primary display's work area. The benchmark starts centered and can try two corners before sampling if a desktop window obscures it. It checks nine points in its client area during the run, alongside minimized, cloaked, and input-desktop checks. Small or transient overlays can fall between these checks. The polling loop has a 20-second deadline and a 22-second watchdog for stalled native calls.
+The client area must fit the primary display's work area. The benchmark starts centered and can try two corners before sampling if a desktop window obscures it. It checks nine points in its client area during the run, alongside minimized, cloaked, and input-desktop checks. Small or transient overlays can fall between these checks. The polling loop has a 20-second minimum deadline. Longer samples allow five seconds for setup and display statistics plus one second per 24 requested presents, including warmup, rounded up. The JSON records `timeout_seconds`. A watchdog ends stalled native calls two seconds later.
 
 ## Reading the JSON
 

@@ -27,7 +27,6 @@ internal sealed class PresentFailure : Exception
 
 internal static class PresentBenchmark
 {
-    private const int TimeoutSeconds = 20;
     private const int DisplayDrainMilliseconds = 750;
     private const double TargetHz = 60;
     private static readonly object ReportLock = new object();
@@ -38,6 +37,9 @@ internal static class PresentBenchmark
         internal int Width = 960, Height = 540, Frames = 300, Warmup = 30;
         internal uint? Vendor;
         internal bool Help;
+
+        // Allow a longer sample on remote desktops that submit at around 30 Hz.
+        internal int TimeoutSeconds { get { return Math.Max(20, 5 + (Warmup + Frames + 23) / 24); } }
     }
 
     [STAThread]
@@ -68,6 +70,7 @@ internal static class PresentBenchmark
                 report["height"] = options.Height;
                 report["requested_frames"] = options.Frames;
                 report["requested_warmup_frames"] = options.Warmup;
+                report["timeout_seconds"] = options.TimeoutSeconds;
                 report["target_hz"] = TargetHz;
                 report["target_frame_interval_ms"] = 1000 / TargetHz;
                 report["present_sync_interval"] = 1;
@@ -81,7 +84,7 @@ internal static class PresentBenchmark
                         "The render thread did not return before the hard deadline."));
                     if (WriteReport(timeoutReport, 7) == 7)
                         Environment.Exit(7);
-                }, null, (TimeoutSeconds + 2) * 1000, Timeout.Infinite);
+                }, null, (options.TimeoutSeconds + 2) * 1000, Timeout.Infinite);
                 Run(options, report);
                 report["status"] = "pass";
             }
@@ -260,8 +263,9 @@ internal static class PresentBenchmark
             Application.DoEvents();
             if (window.IsDisposed)
                 throw new PresentFailure(9, "cancelled", "window_closed", "The benchmark window was closed.");
-            if (clock.ElapsedMilliseconds >= TimeoutSeconds * 1000)
-                throw new PresentFailure(7, "timeout", "frame_progress", "The run exceeded the 20-second deadline.");
+            if (clock.ElapsedMilliseconds >= options.TimeoutSeconds * 1000)
+                throw new PresentFailure(7, "timeout", "frame_progress",
+                    "The run exceeded the " + options.TimeoutSeconds + "-second deadline.");
         }
 
         internal void WaitForVisibility()

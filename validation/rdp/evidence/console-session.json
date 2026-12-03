@@ -1,0 +1,15 @@
+{
+    "tag":  "console",
+    "time_utc":  "2026-12-03T04:38:59.0181697Z",
+    "user":  "lab-user",
+    "env_SESSIONNAME":  "",
+    "process_session_id":  1,
+    "active_console_session_id":  1,
+    "sm_remotesession":  0,
+    "qwinsta":  " SESSIONNAME               USERNAME                 ID  STATE   TYPE        DEVICE \r\n services                                            0  Disc                        \r\n\u003econsole                   lab-user                  1  Active                      \r\n rdp-tcp                                         65536  Listen                      \r\n",
+    "policy_bEnumerateHWBeforeSW":  null,
+    "policy_AVC444ModePreferred":  null,
+    "policy_AVCHardwareEncodePreferred":  null,
+    "nla_UserAuthentication":  1,
+    "screen":  "{X=0,Y=0,Width=1024,Height=768}"
+}

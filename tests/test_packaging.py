@@ -86,6 +86,17 @@ class DebianPackageTest(unittest.TestCase):
                                            cwd=base, env=cli_env, text=True)
             self.assertEqual(json.loads(plan)["argv"][:2], ["flatpak", "run"])
 
+            # Keep the released launcher's GPU path in sync with the on-hardware B2 run.
+            recorded = doc_dir / "validation/kvm-linux/evidence/trial-b2-packaged-cli/host/winvm-graphics-qemu-plan.json"
+            plan = subprocess.check_output([
+                launcher, "qemu", "plan", "--display", "egl-headless", "--render-node", "/dev/dri/renderD128",
+                "--disk", "/lab/vm/trial-b2.qcow2", "--disk-format", "qcow2",
+                "--uefi-code", "/usr/share/OVMF/OVMF_CODE_4M.fd", "--uefi-vars", "/lab/vm/trial-b2_VARS.fd",
+                "--cdrom", "/lab/run/payload-trial-b2.iso", "--persist", "--memory-gib", "6",
+                "--cpus", "4", "--hostmem-gib", "1",
+            ], cwd=base, env=cli_env, text=True)
+            self.assertEqual(json.loads(plan), json.loads(recorded.read_text()))
+
             with ZipFile(WHEEL) as wheel:
                 for name, options in (("d3d11-probe.exe", []), ("d3d11-present.exe", ["--presentation"])):
                     probe = base / name

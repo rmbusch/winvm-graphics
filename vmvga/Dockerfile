@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 
-ARG DOCKUR_BASE="dockurr/windows:6.06"
+ARG DOCKUR_BASE="dockurr/windows:6.06@sha256:16fd7c39a3e48bb946d29c59dc6015942e5b900a1fa5d7e5552053bfc48ee2ea"
+ARG QEMU_BUILDER_BASE="registry.gitlab.com/qemu-project/qemu/qemu/debian:latest@sha256:d43dc085020eef4b836b7b5824e458f88851148f4b70fa838c4852d807f9c2f8"
 
-FROM registry.gitlab.com/qemu-project/qemu/qemu/debian:latest AS base-deps
+FROM ${QEMU_BUILDER_BASE} AS base-deps
 
 ARG DEBIAN_FRONTEND="noninteractive"
 ARG QEMU_RENDER_REF="v1.2.0"
